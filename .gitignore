@@ -32,8 +32,8 @@ Thumbs.db
 # Gemini
 GEMINI.md
 
-# Claude
-.claude/
-CLAUDE.md
+# Claude (personal)
+.claude/settings.local.json
+CLAUDE.local.md
 
 .clangd

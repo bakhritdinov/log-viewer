@@ -1,0 +1,12 @@
+---
+paths:
+  - "src/ui/**"
+  - "tests/qml*/**"
+---
+- Qt Quick Controls Basic style, styled through our components: `AppButton`, `IconButton`, `AppMenu` / `AppMenuItem`, `AppRadioButton`, `AppCheckBox`, `AppSwitch`, `ConfirmDialog`, `SegmentedControl` — never stock `Menu`, `ComboBox`, `Dialog`, `RadioButton`…
+- Colours, sizes and fonts come from `Theme`; add a token there instead of a literal. WARN is yellow in both palettes.
+- Files with delegates use `pragma ComponentBehavior: Bound` and qualify roles through the delegate id. Don't read `parent` in delegates: it is null while a Repeater rebuilds.
+- Row delegates (`ItemDelegate`) set `topPadding: 0; bottomPadding: 0`; Basic's 12 px pushes content off-centre.
+- Long labels in layouts get `Layout.fillWidth: true; Layout.preferredWidth: 0` so they wrap instead of widening the popup.
+- A new QML file goes into its module's `QML_FILES` list in `CMakeLists.txt`.
+- Scenario tests drive a design over a fake Grafana (`Harness` in `tst_ui_*.cpp`, lookups in `tests/qml_desktop/Helpers.js`).

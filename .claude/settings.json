@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "grafana-lgtm@grafana-skills": true,
+    "grafana-core@grafana-skills": true
+  }
+}
