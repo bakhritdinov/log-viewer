@@ -19,7 +19,7 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-24.04, ui: desktop }
-          - { os: macos-14, ui: desktop }
+          - { os: macos-15, ui: desktop }
           - { os: windows-latest, ui: desktop }
           # The phone design, built and tested on the desktop (offscreen).
           - { os: ubuntu-24.04, ui: mobile }
