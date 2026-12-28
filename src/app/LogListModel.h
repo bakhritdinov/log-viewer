@@ -77,6 +77,8 @@ public:
     Q_INVOKABLE QVariantMap rowData(int row) const;
     // A field of the entry at `row` as shown in the table ("" when absent).
     Q_INVOKABLE QString fieldText(int row, const QString& field) const;
+    // The chosen fields of a row on one line (presenters::fieldsLine).
+    Q_INVOKABLE QString fieldsLine(int row, const QStringList& columns, const QString& keyColor) const;
 
     // Rebuilds rows from the store; `resetSlice` returns to the first page /
     // initial window (a new search), otherwise the current slice is kept.

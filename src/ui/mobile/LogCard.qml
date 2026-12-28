@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls.Basic
-import QtQuick.Layouts
 import LogViewer.App
 import LogViewer.Ui
 
@@ -24,8 +23,8 @@ AbstractButton {
     // of several services, so it is always shown).
     property bool anchor: false
     property string service
-    // Fields shown under the message: [{ key, value }] (empty values left out).
-    property var fields: []
+    // The chosen fields under the message, one StyledText line (LogListModel::fieldsLine).
+    property string fieldsLine
     // Vertical padding from the density.
     readonly property int pad: Session.prefs.density === "compact" ? 6 : Session.prefs.density === "comfortable" ? 14 : 10
     readonly property bool tinted: Session.prefs.tintRows && (level === "ERROR" || level === "WARN")
@@ -39,10 +38,16 @@ AbstractButton {
         return qsTr("%1 d").arg(Math.floor(s / 86400))
     }
 
-    implicitHeight: content.implicitHeight + 2 * pad
+    // Positioned by hand, no layouts: cards are created and reused while the
+    // feed scrolls, and on the phone (the browser, one thread) every one counts.
+    implicitHeight: body.implicitHeight + 4 * pad
     focusPolicy: Qt.NoFocus
     Accessible.role: Accessible.ListItem
     Accessible.name: qsTr("%1 %2 %3").arg(timeText).arg(level).arg(message)
+
+    // A reused card takes another entry's colours at once, not in a 400 ms fade.
+    property bool fade: true
+    ListView.onReused: { fade = false; Qt.callLater(() => { fade = true }) }
 
     background: Rectangle {
         radius: Theme.radiusLg
@@ -50,40 +55,41 @@ AbstractButton {
              : root.tinted ? Theme.levelSoft(root.level) : Theme.surface
         border.width: root.anchor ? 2 : 1
         border.color: root.anchor ? Theme.accent : root.fresh ? Theme.tint(Theme.success, 0.5) : Theme.borderMuted
-        Behavior on color { ColorAnimation { duration: 400 } }
+        Behavior on color { enabled: root.fade; ColorAnimation { duration: 400 } }
         scale: root.pressed ? 0.98 : 1
-        Behavior on scale { NumberAnimation { duration: 80 } }
+        Behavior on scale { enabled: root.fade; NumberAnimation { duration: 80 } }
     }
 
-    contentItem: RowLayout {
-        id: content
-        spacing: 10
+    contentItem: Item {
+        // The level stripe.
         Rectangle {
-            Layout.fillHeight: true
-            Layout.leftMargin: 10
-            Layout.topMargin: root.pad
-            Layout.bottomMargin: root.pad
-            implicitWidth: 3
+            x: 10
+            y: root.pad
+            width: 3
+            height: parent.height - 2 * root.pad
             radius: 2
             color: root.level !== "" ? Theme.levelColor(root.level) : Theme.border
         }
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.preferredWidth: 0
-            Layout.topMargin: root.pad
-            Layout.bottomMargin: root.pad
-            Layout.rightMargin: 12
+        Column {
+            id: body
+            x: 23
+            y: 2 * root.pad
+            width: parent.width - x - 12
             spacing: 4
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
+            // Time, level, service … how long ago.
+            Item {
+                width: parent.width
+                height: timeLabel.implicitHeight
                 Text {
+                    id: timeLabel
                     text: root.timeText
                     font.family: Theme.mono
                     font.pixelSize: Theme.fontSm
                     color: Theme.textMuted
                 }
                 Text {
+                    id: levelLabel
+                    x: timeLabel.width + 8
                     visible: root.level !== "" && Session.prefs.showLevel
                     text: root.level
                     font.family: Theme.sans
@@ -92,7 +98,8 @@ AbstractButton {
                     color: Theme.levelTextColor(root.level)
                 }
                 Text {
-                    Layout.fillWidth: true
+                    x: (levelLabel.visible ? levelLabel.x + levelLabel.width : timeLabel.width) + 8
+                    width: Math.max(0, agoLabel.x - 8 - x)
                     visible: root.service !== ""
                     text: root.service
                     elide: Text.ElideRight
@@ -100,8 +107,9 @@ AbstractButton {
                     font.pixelSize: Theme.fontSm
                     color: Theme.accentText
                 }
-                Item { Layout.fillWidth: true; visible: root.service === "" }
                 Text {
+                    id: agoLabel
+                    x: parent.width - width
                     text: root.ago
                     font.family: Theme.mono
                     font.pixelSize: Theme.fontSm
@@ -109,7 +117,7 @@ AbstractButton {
                 }
             }
             Text {
-                Layout.fillWidth: true
+                width: parent.width
                 textFormat: root.highlightTerms.length > 0 ? Text.StyledText : Text.PlainText
                 text: root.highlightTerms.length > 0 ? Session.highlight(root.message, root.highlightTerms, Theme.warnText) : root.message
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere   // words stay whole unless one is too long
@@ -121,11 +129,10 @@ AbstractButton {
                 color: Theme.textStrong
             }
             Text {
-                Layout.fillWidth: true
-                visible: root.fields.length > 0
+                width: parent.width
+                visible: text !== ""
                 textFormat: Text.StyledText
-                text: root.fields.map(f => "<font color=\"%1\">%2</font> %3".arg(Theme.textMuted).arg(f.key)
-                                                .arg(f.value.replace(/&/g, "&amp;").replace(/</g, "&lt;"))).join("   ")
+                text: root.fieldsLine
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 font.family: Theme.mono

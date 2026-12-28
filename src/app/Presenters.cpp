@@ -385,6 +385,18 @@ QString listMessage(const QString& message)
 
 // ── Highlighting ────────────────────────────────────────────────────────────
 
+QString fieldsLine(const QVariantMap& fields, const QStringList& columns, const QString& keyColor)
+{
+    QStringList parts;
+    for (const QString& key : columns) {
+        const QString value = formatFieldValue(fields.value(key));
+        if (value.isEmpty()) continue;
+        parts << QStringLiteral("<font color=\"%1\">%2</font> %3")
+                     .arg(keyColor, key.toHtmlEscaped(), value.toHtmlEscaped());
+    }
+    return parts.join(QStringLiteral("   "));
+}
+
 QString highlightStyled(const QString& text, const QStringList& terms, const QString& color)
 {
     // Mark the matched ranges first, then escape each piece once.

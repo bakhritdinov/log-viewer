@@ -107,6 +107,9 @@ QString listMessage(const QString& message);
 QString oneLine(const QString& text);
 // Lines after the first in a list message (see listMessage).
 int moreLines(const QString& listMessage);
+// The chosen fields under a feed card, as StyledText on one line:
+// "<key in keyColor> value", three spaces apart; empty values are left out.
+QString fieldsLine(const QVariantMap& fields, const QStringList& columns, const QString& keyColor);
 
 // ── Highlighting ──
 // `text` as Qt StyledText with every case-insensitive occurrence of `terms`

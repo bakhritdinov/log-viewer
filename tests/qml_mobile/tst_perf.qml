@@ -27,12 +27,20 @@ TestCase {
         const t0 = Date.now()
         fn()
         const deadline = t0 + Math.max(budgetMs, 5000)
-        while (!done() && Date.now() < deadline) wait(5)
+        // The longest the event loop was held at once: in the browser (one
+        // thread) that is how long the screen froze.
+        let last = Date.now(), stall = 0
+        while (!done() && Date.now() < deadline) {
+            wait(5)
+            const now = Date.now()
+            stall = Math.max(stall, now - last - 5)
+            last = now
+        }
         verify(done(), step + ": total=" + Session.logs.totalCount + " shown=" + (feed() ? feed().count : -1) + " loading=" + Session.loading
                + " analyzing=" + Session.analyzing + " cards=" + cards().length + " requests=" + harness.requestCount)
         waitForRendering(window.contentItem)
         const ms = Date.now() - t0
-        console.log("PERF mobile " + step + " " + ms + " ms")
+        console.log("PERF mobile " + step + " " + ms + " ms, longest stall " + stall + " ms")
         verify(ms <= budgetMs, step + ": " + ms + " ms, budget " + budgetMs + " ms")
         return ms
     }

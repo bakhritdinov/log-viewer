@@ -758,8 +758,11 @@ void Session::scheduleAnalysis()
     const quint64 revision = m_store.revision();
     const bool wantCounts =
         revision != m_analyzedRevision || bucketMs != m_bucketMs || m_buckets.isEmpty() != m_store.all().isEmpty();
-    // Kept current even while the list is shown: the "Patterns N" switch counts them.
-    const bool wantPatterns = m_patternsStale;
+    // Kept current even while the list is shown: the "Patterns N" switch counts
+    // them. After the counts, in a run of their own: without threads (the
+    // browser) every run holds the screen, so two shorter ones let it draw
+    // between them; the check after each run starts the next.
+    const bool wantPatterns = m_patternsStale && !wantCounts;
     if (!wantCounts && !wantPatterns) return;
 
     m_analysisRunning = true;

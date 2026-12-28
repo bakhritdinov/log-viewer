@@ -35,6 +35,16 @@ private slots:
         QCOMPARE(oneLine("msg:\"failed:\n{\n  \\\"code\\\" : 1\r\n}\"\n"),
                  QString("msg:\"failed: ↵ { ↵ \\\"code\\\" : 1 ↵ }\""));
     }
+    // The fields under a feed card are built here, not in QML (the phone
+    // built them per card in JavaScript while scrolling).
+    void fieldsLineEscapesAndSkipsEmptyValues()
+    {
+        const QVariantMap fields{ { "pod", "api-7<b>" }, { "empty", "" }, { "code", 502 } };
+        QCOMPARE(
+            fieldsLine(fields, { "pod", "missing", "empty", "code" }, "#8b949e"),
+            QString("<font color=\"#8b949e\">pod</font> api-7&lt;b&gt;   <font color=\"#8b949e\">code</font> 502"));
+        QCOMPARE(fieldsLine(fields, {}, "#8b949e"), QString());
+    }
     void listMessageDropsLeadingBlanksAndIndentation()
     {
         QCOMPARE(listMessage("plain message"), QString("plain message"));

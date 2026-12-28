@@ -662,6 +662,7 @@ Item {
         spacing: 8
         clip: true
         model: Session.logs
+        reuseItems: true
         boundsBehavior: Flickable.DragOverBounds
         Accessible.role: Accessible.List
         Accessible.name: qsTr("Logs")
@@ -703,7 +704,7 @@ Item {
             onClicked: root.entryRequested(index)
             required property var model
             service: Session.prefs.showService ? model.service : ""
-            fields: { void Session.logs.totalCount; return Session.prefs.extraColumns.map(f => ({ key: f, value: Session.logs.fieldText(index, f) })).filter(f => f.value !== "") }
+            fieldsLine: { void Session.logs.totalCount; return Session.logs.fieldsLine(index, Session.prefs.extraColumns, Theme.textMuted) }
         }
         // The end of what is loaded: more from the server, or that's all.
         footer: Column {
@@ -889,11 +890,14 @@ Item {
     Clipboard { id: clipboard }
 
     component Skeleton: Rectangle {
+        id: bar
         implicitHeight: 10
         radius: Theme.radiusSm
         color: Theme.subtle
+        // Only while shown: hidden bars pulsing kept the screen redrawing on
+        // every frame of a load.
         SequentialAnimation on opacity {
-            running: Session.loading
+            running: Session.loading && bar.visible
             loops: Animation.Infinite
             alwaysRunToEnd: true
             NumberAnimation { from: 0.45; to: 0.85; duration: 700 }

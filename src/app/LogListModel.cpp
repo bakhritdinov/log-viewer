@@ -185,4 +185,10 @@ QString LogListModel::fieldText(int row, const QString& field) const
     return e ? formatFieldValue(e->fields.value(field)) : QString();
 }
 
+QString LogListModel::fieldsLine(int row, const QStringList& columns, const QString& keyColor) const
+{
+    const LogEntry* e = columns.isEmpty() ? nullptr : entryAt(row);
+    return e ? presenters::fieldsLine(e->fields, columns, keyColor) : QString();
+}
+
 }   // namespace lv

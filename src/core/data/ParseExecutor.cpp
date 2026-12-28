@@ -1,7 +1,9 @@
 #include "core/data/ParseExecutor.h"
 
+#include <QPointer>
 #include <QTimer>
 #include <QtCore/qtcore-config.h>
+#include <memory>
 #if QT_CONFIG(thread) && QT_CONFIG(future)
 #include <QFuture>
 #include <QPromise>
@@ -50,8 +52,13 @@ class InlineParseExecutor : public ParseExecutor
 public:
     void parseLogs(QByteArray body, QObject* context, std::function<void(ParsedLogs)> done) override
     {
-        QTimer::singleShot(0, context,
-                           [body = std::move(body), done = std::move(done)] { done(parseLogsResponse(body)); });
+        // Parsing, then taking the entries in, each in a turn of its own: on one
+        // thread (the browser) the screen is drawn between them.
+        QPointer<QObject> guard(context);
+        QTimer::singleShot(0, context, [guard, body = std::move(body), done = std::move(done)]() mutable {
+            auto parsed = std::make_shared<ParsedLogs>(parseLogsResponse(body));
+            if (guard) QTimer::singleShot(0, guard.data(), [parsed, done = std::move(done)] { done(*parsed); });
+        });
     }
 
     void run(QObject* context, std::function<Apply()> work) override
