@@ -10,7 +10,8 @@ namespace lv {
 
 // Passwords and tokens. Asynchronous like the OS keychains it fronts; callbacks
 // may run synchronously in simple implementations.
-class SecretStore {
+class SecretStore
+{
 public:
     using ReadCallback = std::function<void(bool ok, const QString& value)>;
     using DoneCallback = std::function<void(bool ok)>;
@@ -25,7 +26,8 @@ public:
 };
 
 // Tests.
-class MemorySecretStore : public SecretStore {
+class MemorySecretStore : public SecretStore
+{
 public:
     void read(const QString& key, ReadCallback done) override { done(true, m_values.value(key)); }
     void write(const QString& key, const QString& value, DoneCallback done) override
@@ -47,7 +49,8 @@ private:
 
 // Fallback without an OS keychain (WebAssembly): secrets kept in settings
 // under "secrets/<key>".
-class SettingsSecretStore : public SecretStore {
+class SettingsSecretStore : public SecretStore
+{
 public:
     explicit SettingsSecretStore(KeyValueStore& store) : m_store(store) {}
     void read(const QString& key, ReadCallback done) override;
@@ -59,4 +62,4 @@ private:
     KeyValueStore& m_store;
 };
 
-} // namespace lv
+}   // namespace lv

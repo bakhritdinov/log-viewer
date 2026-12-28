@@ -13,9 +13,9 @@
 #ifdef Q_OS_WASM
 #include <QHash>
 #include <QMetaObject>
-#include <functional>
 #include <emscripten/bind.h>
 #include <emscripten/val.h>
+#include <functional>
 #endif
 
 namespace lv::webshell {
@@ -26,10 +26,7 @@ namespace {
 
 Session* g_session = nullptr;
 
-QString pageAddress()
-{
-    return QString::fromStdString(emscripten::val::global("location")["href"].as<std::string>());
-}
+QString pageAddress() { return QString::fromStdString(emscripten::val::global("location")["href"].as<std::string>()); }
 
 // A function the page defines (index.html), called if it is there.
 void callPage(const char* name, const emscripten::val& arg = emscripten::val::undefined())
@@ -60,15 +57,15 @@ int g_nextProbe = 0;
 // From the page: whether the probed server answered (logviewerProbe).
 void onProbeResult(int id, bool reachable)
 {
-    QMetaObject::invokeMethod(qApp, [id, reachable] {
-        if (auto done = g_probes.take(id)) done(reachable);
-    }, Qt::QueuedConnection);
+    QMetaObject::invokeMethod(
+        qApp,
+        [id, reachable] {
+            if (auto done = g_probes.take(id)) done(reachable);
+        },
+        Qt::QueuedConnection);
 }
 
-bool pageHas(const char* name)
-{
-    return emscripten::val::global(name).typeOf().as<std::string>() == "function";
-}
+bool pageHas(const char* name) { return emscripten::val::global(name).typeOf().as<std::string>() == "function"; }
 
 // From the page: another share link was opened (the address after # changed).
 void onOpenLink(std::string url)
@@ -78,7 +75,7 @@ void onOpenLink(std::string url)
     QMetaObject::invokeMethod(g_session, [link] { g_session->openLink(link); }, Qt::QueuedConnection);
 }
 
-} // namespace
+}   // namespace
 
 void attach(QQuickWindow* window, Session& session)
 {
@@ -135,9 +132,8 @@ void attach(QQuickWindow* window, Session& session)
     }
 
     // The screen stays on while live tail runs (the page holds a wake lock).
-    QObject::connect(session.live(), &LiveSession::runningChanged, &session, [&session] {
-        callPage("logviewerKeepAwake", emscripten::val(session.live()->isRunning()));
-    });
+    QObject::connect(session.live(), &LiveSession::runningChanged, &session,
+                     [&session] { callPage("logviewerKeepAwake", emscripten::val(session.live()->isRunning())); });
 
     // The phone's keyboard only for a text field: the page keeps it closed
     // otherwise (Qt focuses its hidden input on touches; iOS then opened the
@@ -184,4 +180,4 @@ bool openInitialLink(Session&) { return false; }
 
 #endif
 
-} // namespace lv::webshell
+}   // namespace lv::webshell

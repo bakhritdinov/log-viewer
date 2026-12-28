@@ -37,13 +37,14 @@ QVariantMap levelTotals(const QList<HistogramBucket>& buckets);
 QByteArrayList facetRoles();
 // `filterText` narrows like the legacy sidebar: plain text matches fields or
 // values; "key:value" narrows both. Values are sorted by count, at most 50.
-QList<QVariantMap> facetRows(const FieldValueCounts& facets, const QString& filterText,
-                             const QSet<QString>& expanded, const QList<FieldFilter>& activeFilters);
+QList<QVariantMap> facetRows(const FieldValueCounts& facets, const QString& filterText, const QSet<QString>& expanded,
+                             const QList<FieldFilter>& activeFilters);
 
 // ── Message patterns ──
 // roles: templateText, level, count, share, firstSeen, lastSeen, examples, trend, trendMax
 // roles: templateText, templateParts (literal/variable alternating, variables at odd
-//        indexes), firstLineParts (the same for the first line only), moreLines, level, count, share, firstSeen, lastSeen, examples, trend, trendMax
+//        indexes), firstLineParts (the same for the first line only), moreLines, level, count, share, firstSeen,
+//        lastSeen, examples, trend, trendMax
 QByteArrayList patternRoles();
 QList<QVariantMap> patternRows(const QList<MessagePattern>& patterns);
 // Orders patterns: "count" (most frequent first), "first" (earliest first
@@ -112,4 +113,4 @@ int moreLines(const QString& listMessage);
 // wrapped in bold `color`; everything else HTML-escaped.
 QString highlightStyled(const QString& text, const QStringList& terms, const QString& color);
 
-} // namespace lv::presenters
+}   // namespace lv::presenters

@@ -13,12 +13,11 @@ bool keychainMissing(QKeychain::Error error)
         || error == QKeychain::OtherError;
 }
 
-} // namespace
+}   // namespace
 
 KeychainSecretStore::KeychainSecretStore(KeyValueStore& settings, const QString& service, QObject* parent)
     : QObject(parent), m_service(service), m_fallback(settings)
-{
-}
+{}
 
 void KeychainSecretStore::read(const QString& key, ReadCallback done)
 {
@@ -82,4 +81,4 @@ void KeychainSecretStore::remove(const QString& key, DoneCallback done)
     job->start();
 }
 
-} // namespace lv
+}   // namespace lv

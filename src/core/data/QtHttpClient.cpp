@@ -25,7 +25,8 @@ HttpResponse::Failure failureOf(QNetworkReply::NetworkError e, int httpStatus)
 
 namespace {
 
-class QtHttpCall : public HttpCall {
+class QtHttpCall : public HttpCall
+{
 public:
     explicit QtHttpCall(QNetworkReply* reply) : m_reply(reply)
     {
@@ -64,7 +65,7 @@ private:
     bool m_userAborted = false;
 };
 
-} // namespace
+}   // namespace
 
 QtHttpClient::QtHttpClient() : m_manager(new QNetworkAccessManager) {}
 
@@ -79,4 +80,4 @@ HttpCall* QtHttpClient::send(const HttpRequest& request)
     return new QtHttpCall(reply);
 }
 
-} // namespace lv
+}   // namespace lv

@@ -28,9 +28,10 @@ QString selector(const QString& ns, const QString& app)
     return QStringLiteral("{_namespace=\"%1\", _appName=\"%2\"} _time:3600s offset 0s").arg(ns, app);
 }
 
-} // namespace
+}   // namespace
 
-class TestGolden : public QObject {
+class TestGolden : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -85,8 +86,7 @@ private slots:
             const QJsonObject in = c.value("input").toObject();
             const QString name = c.value("name").toString();
             QTest::newRow(qPrintable(name))
-                << in.value("searchText").toString() << in.value("key").toString()
-                << in.value("value").toVariant()
+                << in.value("searchText").toString() << in.value("key").toString() << in.value("value").toVariant()
                 << intended.value(name, c.value("expected").toString());
         }
     }

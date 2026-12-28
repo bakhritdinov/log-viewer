@@ -10,7 +10,8 @@
 Q_IMPORT_QML_PLUGIN(LogViewer_AppPlugin)
 Q_IMPORT_QML_PLUGIN(LogViewer_UiPlugin)
 
-class Setup : public QObject {
+class Setup : public QObject
+{
     Q_OBJECT
 
 public slots:

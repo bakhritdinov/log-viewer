@@ -8,14 +8,12 @@ using namespace lv;
 using namespace lvtest;
 
 namespace {
-Connection conn()
-{
-    return { QUrl("https://grafana.example"), "ds-uid", "alice", "s3cret", {} };
-}
+Connection conn() { return { QUrl("https://grafana.example"), "ds-uid", "alice", "s3cret", {} }; }
 const QDateTime kT0 = QDateTime::fromString("2026-10-15T12:00:00Z", Qt::ISODate);
-} // namespace
+}   // namespace
 
-class TestGrafanaApi : public QObject {
+class TestGrafanaApi : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -161,7 +159,8 @@ private slots:
     void discoveryPhase2MergeFromLabels()
     {
         StreamMap streams = { { "prod-core", { "billing-api" } } };
-        const int added = mergeStreamPairs(fixture("grafana/discovery_phase2_labels.json"), "_namespace", "_appName", streams);
+        const int added =
+            mergeStreamPairs(fixture("grafana/discovery_phase2_labels.json"), "_namespace", "_appName", streams);
         QCOMPARE(added, 2);
         QCOMPARE(streams.value("prod-core"), (QStringList{ "billing-api", "billing-worker" }));
         QCOMPARE(streams.value("prod-data"), QStringList{ "etl" });

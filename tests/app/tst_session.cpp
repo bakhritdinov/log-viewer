@@ -4,8 +4,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
-#include "app/DeviceBridge.h"
 #include "app/AppServices.h"
+#include "app/DeviceBridge.h"
 #include "app/FocusSession.h"
 #include "app/LiveSession.h"
 #include "app/Session.h"
@@ -25,7 +25,8 @@ QString exprOf(const HttpRequest& r)
     return jsonBody(r).value("queries").toArray().first().toObject().value("expr").toString();
 }
 
-struct Harness {
+struct Harness
+{
     FakeHttpClient http;
     MemoryStore kv;
     MemorySecretStore secrets;
@@ -34,8 +35,8 @@ struct Harness {
 
     explicit Harness(bool configure = true, std::unique_ptr<ParseExecutor> executor = makeInlineParseExecutor())
     {
-        services = std::make_unique<AppServices>(http, kv, secrets, std::move(executor),
-                                                 ClassifyOptions{}, [] { return kNow; });
+        services = std::make_unique<AppServices>(http, kv, secrets, std::move(executor), ClassifyOptions{},
+                                                 [] { return kNow; });
         if (configure) {
             Environment dev = *services->environments().find("dev");
             dev.url = QUrl("https://dev-grafana");
@@ -63,10 +64,12 @@ struct Harness {
 
     bool waitIdle(int requests)
     {
-        return QTest::qWaitFor([&] {
-            return http.requests.size() >= requests && !session->isLoading() && !session->isDiscovering()
-                && !session->isAnalyzing();
-        }, 2000);
+        return QTest::qWaitFor(
+            [&] {
+                return http.requests.size() >= requests && !session->isLoading() && !session->isDiscovering()
+                    && !session->isAnalyzing();
+            },
+            2000);
     }
 
     // Background analysis / filtering finished.
@@ -86,38 +89,39 @@ QByteArray mixedLogs()
     });
 }
 
-} // namespace
+}   // namespace
 
-class TestSession : public QObject {
+class TestSession : public QObject
+{
     Q_OBJECT
 
 private slots:
     void preferencesDefaultsAndLimits()
     {
         MemoryStore kv;
-        kv.setValue("ui.desktop/dark", false);        // written by the window before preferences existed
+        kv.setValue("ui.desktop/dark", false);   // written by the window before preferences existed
         Preferences p(kv);
         QCOMPARE(p.theme(), "light");
         QCOMPARE(p.density(), "normal");
         QCOMPARE(p.rowHeight(), 28);
         QCOMPARE(p.loadStep(), 5000);
         QVERIFY(p.prettyJson());
-        QVERIFY(!p.showService());                    // the list shows one app: no service column
+        QVERIFY(!p.showService());   // the list shows one app: no service column
 
         QSignalSpy changed(&p, &Preferences::changed);
         p.setDensity("compact");
         QCOMPARE(p.rowHeight(), 22);
-        p.setDensity("compact");                      // same value: no signal
+        p.setDensity("compact");   // same value: no signal
         QCOMPARE(changed.count(), 1);
-        p.setLogFontSize(40);                         // kept inside 11…15
+        p.setLogFontSize(40);   // kept inside 11…15
         QCOMPARE(p.logFontSize(), 15);
-        p.setLoadStep(777);                           // not one of the choices
+        p.setLoadStep(777);   // not one of the choices
         QCOMPARE(p.loadStep(), 5000);
         p.setTheme("purple");
         QCOMPARE(p.theme(), "dark");
 
         p.addColumn(" trace_id ");
-        p.addColumn("trace_id");                      // no duplicates
+        p.addColumn("trace_id");   // no duplicates
         p.addColumn("context.client_id");
         QCOMPARE(p.extraColumns(), (QStringList{ "trace_id", "context.client_id" }));
         p.removeColumn("trace_id");
@@ -133,7 +137,7 @@ private slots:
         p.reset();
         QCOMPARE(p.density(), "normal");
         QVERIFY(p.extraColumns().isEmpty());
-        QCOMPARE(p.theme(), "light");                 // the older setting is still there
+        QCOMPARE(p.theme(), "light");   // the older setting is still there
     }
 
     void phoneDefaults()
@@ -146,11 +150,11 @@ private slots:
         QCOMPARE(p.loadStep(), 1000);
         QCOMPARE(p.liveIntervalMs(), 5000);
         QCOMPARE(p.liveBuffer(), 5000);
-        p.setLoadStep(777);                           // not a choice: back to the phone's default
+        p.setLoadStep(777);   // not a choice: back to the phone's default
         QCOMPARE(p.loadStep(), 1000);
         p.setLoadStep(20000);
         p.reset();
-        QCOMPARE(p.loadStep(), 1000);                 // reset goes to the phone's values
+        QCOMPARE(p.loadStep(), 1000);   // reset goes to the phone's values
         Preferences::setDefaults({});
         QCOMPARE(p.loadStep(), 5000);
     }
@@ -161,7 +165,7 @@ private slots:
         h.kv.setValue("prefs/defaultRange", "6h");
         h.kv.setValue("prefs/loadStep", 1000);
         h.session = std::make_unique<Session>(*h.services);
-        QCOMPARE(h.session->timeRangeKey(), "6h");      // the period at start
+        QCOMPARE(h.session->timeRangeKey(), "6h");   // the period at start
         QCOMPARE(h.session->loadStep(), 1000);
         QSignalSpy prefs(h.session.get(), &Session::prefsChanged);
         h.session->prefs().setLoadStep(10000);
@@ -193,7 +197,8 @@ private slots:
         QVERIFY(source.count() >= 1);
         // Basic auth from the stored password.
         QCOMPARE(header(h.http.requests.first(), "Authorization"), "Basic " + QByteArray("alice:pw").toBase64());
-        QVERIFY(exprOf(h.http.requests.at(2)).startsWith("{_namespace=\"prod-core\", _appName=\"billing-api\"} _time:["));
+        QVERIFY(
+            exprOf(h.http.requests.at(2)).startsWith("{_namespace=\"prod-core\", _appName=\"billing-api\"} _time:["));
         QCOMPARE(h.session->logs()->rowCount(), 4);
         QCOMPARE(h.session->logs()->data(h.session->logs()->index(0), LogListModel::LevelRole).toString(), "ERROR");
         QCOMPARE(h.session->levelTotals().value("ERROR").toInt(), 2);
@@ -415,12 +420,12 @@ private slots:
 
         h.session->setSearchText("service:\"billing-api timeout");
         h.session->search();
-        QCOMPARE(h.http.requests.size(), before);              // nothing sent
+        QCOMPARE(h.http.requests.size(), before);   // nothing sent
         QVERIFY(h.session->searchError().contains("service"));
         QVERIFY(h.session->history().isEmpty());
 
         h.session->setSearchText("service:\"billing-api\" timeout");
-        QVERIFY(h.session->searchError().isEmpty());           // editing clears the message
+        QVERIFY(h.session->searchError().isEmpty());   // editing clears the message
         h.http.script(ok(mixedLogs()));
         h.session->search();
         QVERIFY(h.waitIdle(int(before) + 1));
@@ -446,7 +451,7 @@ private slots:
         h.session->removeSavedQuery(h.session->savedQueries()->get(0).value("id").toString());
         QCOMPARE(h.session->importSavedQueries(file, false), 1);   // the removed one is back
         QCOMPARE(h.session->savedQueries()->count(), 2);
-        QCOMPARE(h.session->importSavedQueries(file, true), 2);    // replaced by the file
+        QCOMPARE(h.session->importSavedQueries(file, true), 2);   // replaced by the file
         QCOMPARE(h.session->savedQueries()->get(0).value("name").toString(), "A");
 
         QFile broken(dir.filePath("broken.json"));
@@ -468,9 +473,9 @@ private slots:
     {
         Harness h;
         DeviceBridge* device = h.session->device();
-        QVERIFY(!device->canShare());                  // nothing plugged in: copy only
+        QVERIFY(!device->canShare());   // nothing plugged in: copy only
         QVERIFY(!device->canExchangeFiles());
-        device->share("t", "u");                       // no-ops without a platform
+        device->share("t", "u");   // no-ops without a platform
         QString shared, saved;
         bool opened = false;
         device->setShareHandler([&](const QString& title, const QString& url) { shared = title + " " + url; });
@@ -513,13 +518,13 @@ private slots:
         QVERIFY(h.session->suggestedQueryName().endsWith(" (2)"));
         h.session->removeSavedQuery(h.session->savedQueryIdByName(suggested));
 
-        h.session->moveSavedQueryUp(b);                       // B is now number 1
+        h.session->moveSavedQueryUp(b);   // B is now number 1
         QCOMPARE(idAt(0), b);
-        h.session->moveSavedQueryUp(b);                       // already first: no-op
+        h.session->moveSavedQueryUp(b);   // already first: no-op
         QCOMPARE(idAt(0), b);
 
         h.session->setSearchText("third");
-        h.session->replaceSavedQuery(a);                      // name and place kept, query replaced
+        h.session->replaceSavedQuery(a);   // name and place kept, query replaced
         QCOMPARE(idAt(1), a);
         QCOMPARE(h.session->savedQueries()->get(1).value("name").toString(), "A");
         QVERIFY(h.session->savedQueries()->get(1).value("summary").toString().contains("third"));
@@ -529,10 +534,10 @@ private slots:
 
         h.session->removeSavedQuery(b);
         QCOMPARE(h.session->savedQueries()->count(), 1);
-        h.session->restoreSavedQuery();                       // back at its place
+        h.session->restoreSavedQuery();   // back at its place
         QCOMPARE(h.session->savedQueries()->count(), 2);
         QCOMPARE(idAt(0), b);
-        h.session->restoreSavedQuery();                       // nothing more to restore
+        h.session->restoreSavedQuery();   // nothing more to restore
         QCOMPARE(h.session->savedQueries()->count(), 2);
     }
 
@@ -559,7 +564,7 @@ private slots:
         QCOMPARE(b.session->app(), "router");
         QCOMPARE(b.session->searchText(), "timeout");
         QVERIFY(b.session->timeRangeAbsolute());
-        QCOMPARE(b.session->selectedRow(), 0);     // anchor highlighted
+        QCOMPARE(b.session->selectedRow(), 0);   // anchor highlighted
         b.session->dismissLinkBanner();
         QVERIFY(!b.session->openedFromLink());
 
@@ -578,16 +583,16 @@ private slots:
         QVERIFY(h.waitIdle(3));
 
         FocusSession* f = h.session->focus();
-        h.http.script(ok(logsBody(QList<Row>{ { kNowMs, "after", "info" }, { kNowMs - 1000, "anchor", "error" },
-                                              { kNowMs - 2000, "before", "info" } })));
+        h.http.script(ok(logsBody(QList<Row>{
+            { kNowMs, "after", "info" }, { kNowMs - 1000, "anchor", "error" }, { kNowMs - 2000, "before", "info" } })));
         f->openContext(h.session->logs(), 0, 60);
         QVERIFY(f->isActive());
         QTRY_COMPARE_WITH_TIMEOUT(f->logs()->rowCount(), 3, 2000);
         QCOMPARE(f->anchorRow(), 1);
         const QString expr = exprOf(h.http.requests.at(3));
         QVERIFY(expr.contains("_time:[2026-10-15T11:58:59.000Z, 2026-10-15T12:00:59.000Z]"));
-        QVERIFY(!expr.contains("timeout"));   // search terms dropped in context
-        QVERIFY(!f->canShowTrace());           // the fixture rows carry no trace id
+        QVERIFY(!expr.contains("timeout"));           // search terms dropped in context
+        QVERIFY(!f->canShowTrace());                  // the fixture rows carry no trace id
         QCOMPARE(h.session->logs()->rowCount(), 1);   // main search untouched
         f->close();
         QVERIFY(!f->isActive());
@@ -621,8 +626,10 @@ private slots:
     void patternsHideOneOffsAndFilterInTheBackground()
     {
         Harness h;
-        h.scriptStartup(logsBody(QList<Row>{ { kNowMs - 1000, "took 5 ms", "error" }, { kNowMs - 2000, "took 7 ms", "critical" },
-                                             { kNowMs - 3000, "took 9 ms", "fatal" }, { kNowMs - 4000, "unique event", "warn" },
+        h.scriptStartup(logsBody(QList<Row>{ { kNowMs - 1000, "took 5 ms", "error" },
+                                             { kNowMs - 2000, "took 7 ms", "critical" },
+                                             { kNowMs - 3000, "took 9 ms", "fatal" },
+                                             { kNowMs - 4000, "unique event", "warn" },
                                              { kNowMs - 5000, "took 3 ms", "info" } }));
         h.session->start();
         QVERIFY(h.waitIdle(3));
@@ -634,7 +641,7 @@ private slots:
         QCOMPARE(h.session->hiddenSinglePatterns(), 1);
         QCOMPARE(h.session->patterns()->get(0).value("count").toInt(), 3);
 
-        h.session->setShowSinglePatterns(true);       // the one-off is listed after the repeated one
+        h.session->setShowSinglePatterns(true);   // the one-off is listed after the repeated one
         QVERIFY(h.settle());
         QCOMPARE(h.session->patterns()->count(), 2);
         QCOMPARE(h.session->hiddenSinglePatterns(), 0);
@@ -643,17 +650,17 @@ private slots:
         QCOMPARE(h.session->patterns()->count(), 1);
 
         h.session->showPattern(0, false);
-        QVERIFY(h.session->isAnalyzing());           // computed off the UI thread
+        QVERIFY(h.session->isAnalyzing());   // computed off the UI thread
         QVERIFY(h.settle());
-        QCOMPARE(h.session->logs()->rowCount(), 3);  // the INFO "took 3 ms" is not part of it
+        QCOMPARE(h.session->logs()->rowCount(), 3);   // the INFO "took 3 ms" is not part of it
         QCOMPARE(h.session->histogramFilterLabel(), "Pattern: took * ms");
-        QCOMPARE(h.session->patterns()->count(), 1);  // the patterns do not shrink to the shown one
+        QCOMPARE(h.session->patterns()->count(), 1);   // the patterns do not shrink to the shown one
         QCOMPARE(h.session->hiddenSinglePatterns(), 1);
         h.session->clearHistogramFilter();
         h.session->showPattern(0, true);
         QVERIFY(h.settle());
         QCOMPARE(h.session->logs()->rowCount(), 2);   // the WARN one and the INFO one stay
-        QCOMPARE(h.http.requests.size(), 3);         // all client-side
+        QCOMPARE(h.http.requests.size(), 3);          // all client-side
     }
 
     void aNewerFilterWinsOverAPendingOne()
@@ -663,7 +670,7 @@ private slots:
         h.session->start();
         QVERIFY(h.waitIdle(3));
         h.session->applyLevelFilter("WARN");
-        h.session->applyLevelFilter("ERROR");        // before the first one is applied
+        h.session->applyLevelFilter("ERROR");   // before the first one is applied
         QVERIFY(h.settle());
         QCOMPARE(h.session->activeLevel(), "ERROR");
         QCOMPARE(h.session->logs()->rowCount(), 2);
@@ -675,9 +682,15 @@ private slots:
     {
         Harness h;
         QStringList order;
-        connect(h.session->logs(), &LogListModel::slicingChanged, [&] { if (!order.contains("list")) order << "list"; });
-        connect(h.session.get(), &Session::histogramChanged, [&] { if (!order.contains("histogram")) order << "histogram"; });
-        connect(h.session.get(), &Session::facetsChanged, [&] { if (!order.contains("fields")) order << "fields"; });
+        connect(h.session->logs(), &LogListModel::slicingChanged, [&] {
+            if (!order.contains("list")) order << "list";
+        });
+        connect(h.session.get(), &Session::histogramChanged, [&] {
+            if (!order.contains("histogram")) order << "histogram";
+        });
+        connect(h.session.get(), &Session::facetsChanged, [&] {
+            if (!order.contains("fields")) order << "fields";
+        });
         h.scriptStartup(mixedLogs());
         h.session->start();
         QVERIFY(h.waitIdle(3));
@@ -722,8 +735,10 @@ private slots:
     void histogramShowsWarnAndAbove()
     {
         Harness h;
-        h.scriptStartup(logsBody(QList<Row>{ { kNowMs - 1000, "a", "info" }, { kNowMs - 1100, "b", "info" },
-                                             { kNowMs - 1200, "c", "info" }, { kNowMs - 1300, "d", "warn" },
+        h.scriptStartup(logsBody(QList<Row>{ { kNowMs - 1000, "a", "info" },
+                                             { kNowMs - 1100, "b", "info" },
+                                             { kNowMs - 1200, "c", "info" },
+                                             { kNowMs - 1300, "d", "warn" },
                                              { kNowMs - 1400, "e", "error" } }));
         h.session->start();
         QVERIFY(h.waitIdle(3));
@@ -778,9 +793,10 @@ private slots:
         QVERIFY(h.settle());
         QCOMPARE(h.session->logs()->rowCount(), b.value("important").toInt());
         for (int row = 0; row < h.session->logs()->rowCount(); ++row)
-            QVERIFY(h.session->logs()->data(h.session->logs()->index(row), LogListModel::LevelRole).toString() != "INFO");
+            QVERIFY(h.session->logs()->data(h.session->logs()->index(row), LogListModel::LevelRole).toString()
+                    != "INFO");
         QVERIFY(h.session->histogramFilterLabel().endsWith("ERROR + WARN"));
-        h.session->applyBucketFilter(bucket);                  // all levels
+        h.session->applyBucketFilter(bucket);   // all levels
         QVERIFY(h.settle());
         QCOMPARE(h.session->logs()->rowCount(), b.value("total").toInt());
     }
@@ -804,7 +820,10 @@ private slots:
             services.environments().upsert(dev);
             QUrl probed;
             std::function<void(bool)> answer;
-            services.setReachabilityProbe([&](const QUrl& url, std::function<void(bool)> done) { probed = url; answer = std::move(done); });
+            services.setReachabilityProbe([&](const QUrl& url, std::function<void(bool)> done) {
+                probed = url;
+                answer = std::move(done);
+            });
             Session session(services);
             http.script(failure(HttpResponse::Failure::Other, "TypeError: Failed to fetch"));
             session.start();
@@ -813,7 +832,8 @@ private slots:
             QVERIFY(answer);
             answer(reachable);
             QCOMPARE(session.error().kind, reachable ? ErrorInfo::Kind::CorsBlocked : ErrorInfo::Kind::Unreachable);
-            QCOMPARE(session.error().primaryAction, reachable ? ErrorInfo::Action::CopyCorsHint : ErrorInfo::Action::Retry);
+            QCOMPARE(session.error().primaryAction,
+                     reachable ? ErrorInfo::Action::CopyCorsHint : ErrorInfo::Action::Retry);
         }
     }
 
@@ -838,7 +858,8 @@ private slots:
         // every message there is unique.
         int problems = 0;
         for (int row = 0; row < h.session->logs()->rowCount(); ++row) {
-            const QString level = h.session->logs()->data(h.session->logs()->index(row), LogListModel::LevelRole).toString();
+            const QString level =
+                h.session->logs()->data(h.session->logs()->index(row), LogListModel::LevelRole).toString();
             problems += level == "WARN" || level == "ERROR";
         }
         QCOMPARE(h.session->patterns()->count() + h.session->hiddenSinglePatterns(), problems);
@@ -860,7 +881,7 @@ private slots:
         runLegacyMigration(services, [&](bool ok) { done = ok; });
         QVERIFY(done);
         QCOMPARE(secrets.values().value("env/prod/password"), "secret");
-        QCOMPARE(kv.value("PROD/pass").toString(), "secret");      // 2.x keeps working with its own
+        QCOMPARE(kv.value("PROD/pass").toString(), "secret");   // 2.x keeps working with its own
         QVERIFY(!kv.contains("PROD/ecotone/password"));
         QCOMPARE(services.environments().current().id, "prod");
         QCOMPARE(services.environments().current().user, "bob");

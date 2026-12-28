@@ -7,7 +7,8 @@
 using namespace lv;
 using namespace lvtest;
 
-class TestParseExecutor : public QObject {
+class TestParseExecutor : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -98,7 +99,8 @@ private slots:
         auto exec = makeDefaultParseExecutor();
         QObject context;
         int n = -1;
-        exec->parseLogs(fixture("grafana/logs_two_frames.json"), &context, [&](ParsedLogs p) { n = int(p.entries.size()); });
+        exec->parseLogs(fixture("grafana/logs_two_frames.json"), &context,
+                        [&](ParsedLogs p) { n = int(p.entries.size()); });
         QTRY_COMPARE_WITH_TIMEOUT(n, 2, 2000);
     }
 };

@@ -10,7 +10,8 @@ namespace lv {
 // Trace id of an entry (`trace_id` or `traceId` field); empty if none.
 QString traceIdOf(const LogEntry& entry);
 
-struct FocusRequest {
+struct FocusRequest
+{
     SearchSpec spec;
     TimeRange range;
 };
@@ -23,4 +24,4 @@ FocusRequest contextRequest(const SearchSpec& base, const LogEntry& anchor, int 
 // anchor has no trace id the query is empty — check traceIdOf() first.
 FocusRequest traceRequest(const SearchSpec& base, const LogEntry& anchor, int seconds = 300);
 
-} // namespace lv
+}   // namespace lv

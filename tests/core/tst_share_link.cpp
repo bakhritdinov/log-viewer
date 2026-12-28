@@ -18,9 +18,10 @@ SharedView view()
     v.range = TimeRange::fromKey(u"1h");
     return v;
 }
-} // namespace
+}   // namespace
 
-class TestShareLink : public QObject {
+class TestShareLink : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -52,7 +53,8 @@ private slots:
         QVERIFY(web.has_value());
         QCOMPARE(*web, v);
         // The link survives being pasted around as text.
-        const auto pasted = parseShareUrl(QUrl(webShareUrl(QUrl("https://logs.example/"), v).toString(QUrl::FullyEncoded)));
+        const auto pasted =
+            parseShareUrl(QUrl(webShareUrl(QUrl("https://logs.example/"), v).toString(QUrl::FullyEncoded)));
         QVERIFY(pasted.has_value());
         QCOMPARE(*pasted, v);
     }

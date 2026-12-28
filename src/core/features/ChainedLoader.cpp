@@ -9,12 +9,10 @@ Clock systemClock()
     return [] { return QDateTime::currentDateTimeUtc(); };
 }
 
-ChainedLoader::ChainedLoader(HttpClient& http, ParseExecutor& parser, LogStore& store,
-                             ClassifyOptions options, Clock clock, QObject* parent)
-    : QObject(parent), m_http(http), m_parser(parser), m_store(store),
-      m_options(options), m_clock(std::move(clock))
-{
-}
+ChainedLoader::ChainedLoader(HttpClient& http, ParseExecutor& parser, LogStore& store, ClassifyOptions options,
+                             Clock clock, QObject* parent)
+    : QObject(parent), m_http(http), m_parser(parser), m_store(store), m_options(options), m_clock(std::move(clock))
+{}
 
 ChainedLoader::~ChainedLoader()
 {
@@ -29,8 +27,7 @@ void ChainedLoader::start(const SearchSpec& spec, const TimeRange& range, bool k
 {
     stop();
     m_shown.reset();
-    if (keepShown && m_store.size() > 0)
-        m_shown = Shown{ m_window, m_cursor, m_cap, m_hasMore, m_stopped };
+    if (keepShown && m_store.size() > 0) m_shown = Shown{ m_window, m_cursor, m_cap, m_hasMore, m_stopped };
     m_spec = spec;
     m_window = range.resolve(m_clock());
     m_cursor = m_window.to;
@@ -82,9 +79,9 @@ void ChainedLoader::fetchNext()
     q.query = m_spec.query;
     q.serverLevel = m_spec.serverLevel;
     q.timeFilter = timeRangeFilter(m_window.from, m_cursor);
-    const HttpRequest req = logsQueryRequest(m_spec.connection, buildLogsQL(q),
-                                             QString::number(m_window.from.toMSecsSinceEpoch()),
-                                             QString::number(m_cursor.toMSecsSinceEpoch()));
+    const HttpRequest req =
+        logsQueryRequest(m_spec.connection, buildLogsQL(q), QString::number(m_window.from.toMSecsSinceEpoch()),
+                         QString::number(m_cursor.toMSecsSinceEpoch()));
     const quint64 gen = m_generation;
     m_call = m_http.send(req);
     connect(m_call, &HttpCall::finished, this, [this, gen](const HttpResponse& r) { onResponse(gen, r); });
@@ -116,7 +113,7 @@ void ChainedLoader::onParsed(quint64 generation, const ParsedLogs& parsed)
     }
 
     const LogEntries& batch = parsed.entries;
-    if (m_shown) {                       // a refresh: the new entries replace the shown ones
+    if (m_shown) {   // a refresh: the new entries replace the shown ones
         m_shown.reset();
         m_store.clear();
     }
@@ -125,14 +122,14 @@ void ChainedLoader::onParsed(quint64 generation, const ParsedLogs& parsed)
 
     // Guardrails against endless paging (kept from the legacy loader, plus the
     // all-duplicates case introduced by inclusive bounds).
-    if (batch.isEmpty() || added == 0) return finish(false);       // nothing new: range exhausted
-    if (batch.size() < kBatchLimit) return finish(false);          // short batch: window exhausted
+    if (batch.isEmpty() || added == 0) return finish(false);   // nothing new: range exhausted
+    if (batch.size() < kBatchLimit) return finish(false);      // short batch: window exhausted
 
     qint64 oldest = batch.first().timeMs();
     for (const LogEntry& e : batch) oldest = std::min(oldest, e.timeMs());
     m_cursor = QDateTime::fromMSecsSinceEpoch(oldest, QTimeZone::UTC);
-    if (m_cursor <= m_window.from) return finish(false);           // walked past the start
-    if (m_store.size() >= m_cap) return finish(true);              // soft cap: more may exist
+    if (m_cursor <= m_window.from) return finish(false);   // walked past the start
+    if (m_store.size() >= m_cap) return finish(true);      // soft cap: more may exist
 
     fetchNext();
 }
@@ -164,4 +161,4 @@ void ChainedLoader::setLoading(bool loading)
     emit loadingChanged(loading);
 }
 
-} // namespace lv
+}   // namespace lv

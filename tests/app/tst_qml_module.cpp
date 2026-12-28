@@ -14,7 +14,8 @@ Q_IMPORT_QML_PLUGIN(LogViewer_AppPlugin)
 using namespace lv;
 using namespace lvtest;
 
-class TestQmlModule : public QObject {
+class TestQmlModule : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -48,7 +49,8 @@ private slots:
                 property int action: ErrorInfo.OpenSettings
                 Component.onCompleted: Session.searchText = "timeout AND level:error"
             }
-        )", QUrl("qrc:/test.qml"));
+        )",
+                          QUrl("qrc:/test.qml"));
         std::unique_ptr<QObject> root(component.create());
         QVERIFY2(root, qPrintable(component.errorString()));
         QCOMPARE(root->property("env").toString(), "DEV");

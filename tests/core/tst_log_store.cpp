@@ -18,9 +18,10 @@ QStringList messages(const LogEntries& list)
     for (const LogEntry& e : list) out << e.message;
     return out;
 }
-} // namespace
+}   // namespace
 
-class TestLogStore : public QObject {
+class TestLogStore : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -30,7 +31,8 @@ private slots:
         s.add({ entry(3000, "a", Level::Error), entry(1000, "b", Level::Info) });
         s.setFilter({ 0, 0, Level::Error });
         const quint64 before = s.revision();
-        QCOMPARE(s.add({ entry(2000, "c", Level::Error), entry(4000, "d", Level::Error), entry(500, "e", Level::Info) }), 3);
+        QCOMPARE(
+            s.add({ entry(2000, "c", Level::Error), entry(4000, "d", Level::Error), entry(500, "e", Level::Info) }), 3);
         QVERIFY(s.revision() > before);
         QCOMPARE(s.all().size(), 5);
         QCOMPARE(s.visible().size(), 3);
@@ -82,10 +84,12 @@ private slots:
 
     void entryKeyIsContentBased()
     {
-        QCOMPARE(entryKey(entry(1, "m", Level::Info, { { "a", 1 } })), entryKey(entry(1, "m", Level::Info, { { "a", 1 } })));
+        QCOMPARE(entryKey(entry(1, "m", Level::Info, { { "a", 1 } })),
+                 entryKey(entry(1, "m", Level::Info, { { "a", 1 } })));
         QVERIFY(entryKey(entry(1, "m")) != entryKey(entry(2, "m")));
         QVERIFY(entryKey(entry(1, "m")) != entryKey(entry(1, "n")));
-        QVERIFY(entryKey(entry(1, "m", Level::Info, { { "a", 1 } })) != entryKey(entry(1, "m", Level::Info, { { "a", 2 } })));
+        QVERIFY(entryKey(entry(1, "m", Level::Info, { { "a", 1 } }))
+                != entryKey(entry(1, "m", Level::Info, { { "a", 2 } })));
     }
 
     void capacityEvictsOldest()
@@ -105,7 +109,7 @@ private slots:
         s.setFilter({ t0, t0 + 60000, Level::Error });   // [from, to): e60 excluded
         QCOMPARE(messages(s.visible()), QStringList{ "e0" });
         QCOMPARE(s.size(), 3);
-        s.setFilter({ 0, 0, Level::Error });               // level only
+        s.setFilter({ 0, 0, Level::Error });   // level only
         QCOMPARE(messages(s.visible()), (QStringList{ "e60", "e0" }));
         // New entries respect the active filter.
         s.add({ entry(90000, "e90", Level::Error), entry(91000, "i91") });
@@ -119,15 +123,15 @@ private slots:
     void filterProblemsOnly()
     {
         LogStore s;
-        s.add({ entry(0, "e0", Level::Error), entry(1000, "i1"), entry(2000, "w2", Level::Warn), entry(3000, "d3", Level::Debug),
-                entry(70000, "e70", Level::Error) });
+        s.add({ entry(0, "e0", Level::Error), entry(1000, "i1"), entry(2000, "w2", Level::Warn),
+                entry(3000, "d3", Level::Debug), entry(70000, "e70", Level::Error) });
         const qint64 t0 = kT0.toMSecsSinceEpoch();
         LogStore::Filter f{ t0, t0 + 60000 };
         f.problemsOnly = true;
         QVERIFY(f.isActive());
         s.setFilter(f);
         QCOMPARE(messages(s.visible()), (QStringList{ "w2", "e0" }));
-        LogStore::Filter anyTime;                          // the whole period
+        LogStore::Filter anyTime;   // the whole period
         anyTime.problemsOnly = true;
         s.setFilter(anyTime);
         QCOMPARE(messages(s.visible()), (QStringList{ "e70", "w2", "e0" }));

@@ -2,8 +2,8 @@
 
 #include <QDateTime>
 #include <QLocale>
-#include <cmath>
 #include <QRegularExpression>
+#include <cmath>
 
 namespace lv {
 
@@ -46,12 +46,12 @@ QString unquote(QStringView raw)
     return out.trimmed();
 }
 
-} // namespace
+}   // namespace
 
 QString FieldFilter::toText() const
 {
-    return (exclude ? QStringLiteral("-") : QString()) + field
-         + (regex ? QStringLiteral(":~") : QStringLiteral(":")) + quote(value);
+    return (exclude ? QStringLiteral("-") : QString()) + field + (regex ? QStringLiteral(":~") : QStringLiteral(":"))
+         + quote(value);
 }
 
 QueryProblem checkQuery(QStringView text)
@@ -62,7 +62,10 @@ QueryProblem checkQuery(QStringView text)
         // Quotes: an unescaped " opens and closes a value.
         bool open = false;
         for (qsizetype i = 0; i < part.size(); ++i) {
-            if (part.at(i) == u'\\') { ++i; continue; }
+            if (part.at(i) == u'\\') {
+                ++i;
+                continue;
+            }
             if (part.at(i) == u'"') open = !open;
         }
         const QueryTerm term = Query::parseTerm(part);
@@ -78,10 +81,7 @@ QueryProblem checkQuery(QStringView text)
     return {};
 }
 
-QStringList splitQueryParts(QStringView text)
-{
-    return text.toString().split(andSeparator());
-}
+QStringList splitQueryParts(QStringView text) { return text.toString().split(andSeparator()); }
 
 QueryTerm Query::parseTerm(QStringView raw)
 {
@@ -177,15 +177,12 @@ QString formatFieldValue(const QVariant& value)
 {
     if (!value.isValid() || value.isNull()) return {};
     switch (value.typeId()) {
-        case QMetaType::QDateTime:
-            return value.toDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz"));
-        case QMetaType::Bool:
-            return value.toBool() ? QStringLiteral("true") : QStringLiteral("false");
+        case QMetaType::QDateTime: return value.toDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz"));
+        case QMetaType::Bool: return value.toBool() ? QStringLiteral("true") : QStringLiteral("false");
         case QMetaType::Int:
         case QMetaType::UInt:
         case QMetaType::LongLong:
-        case QMetaType::ULongLong:
-            return QString::number(value.toLongLong());
+        case QMetaType::ULongLong: return QString::number(value.toLongLong());
         case QMetaType::Double:
         case QMetaType::Float: {
             // JSON numbers often arrive as doubles: print whole values without a
@@ -196,9 +193,8 @@ QString formatFieldValue(const QVariant& value)
                 return QString::number(static_cast<qint64>(d));
             return QString::number(d, 'g', QLocale::FloatingPointShortest);
         }
-        default:
-            return value.toString();
+        default: return value.toString();
     }
 }
 
-} // namespace lv
+}   // namespace lv

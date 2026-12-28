@@ -29,4 +29,4 @@ const QStringList& levelFieldNames();
 // First field (in levelFieldNames() order) whose value normalizes to a known level.
 Level levelFromFields(const QVariantMap& fields);
 
-} // namespace lv
+}   // namespace lv

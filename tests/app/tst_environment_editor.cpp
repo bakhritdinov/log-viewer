@@ -11,7 +11,8 @@ using namespace lv;
 using namespace lvtest;
 
 namespace {
-struct Harness {
+struct Harness
+{
     FakeHttpClient http;
     MemoryStore kv;
     MemorySecretStore secrets;
@@ -20,7 +21,8 @@ struct Harness {
     EnvironmentEditor editor{ session };
 };
 // Like the OS keychain: a write finishes later, a read may be answered first.
-class SlowWriteSecretStore : public MemorySecretStore {
+class SlowWriteSecretStore : public MemorySecretStore
+{
 public:
     void write(const QString& key, const QString& value, DoneCallback done) override
     {
@@ -28,13 +30,15 @@ public:
     }
 };
 // A keychain that refuses writes (locked, access denied).
-class RefusingSecretStore : public MemorySecretStore {
+class RefusingSecretStore : public MemorySecretStore
+{
 public:
     void write(const QString&, const QString&, DoneCallback done) override { done(false); }
 };
-} // namespace
+}   // namespace
 
-class TestEnvironmentEditor : public QObject {
+class TestEnvironmentEditor : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -42,24 +46,25 @@ private slots:
     {
         Harness h;
         QVERIFY(h.editor.isNew());
-        QCOMPARE(h.editor.property("color").toString(), environmentColors().at(1));   // DEV green and PROD red are taken
+        QCOMPARE(h.editor.property("color").toString(),
+                 environmentColors().at(1));   // DEV green and PROD red are taken
         QVERIFY(!h.editor.canRemove());
     }
 
     void dirtyTracksEdits()
     {
         Harness h;
-        QVERIFY(!h.editor.isDirty());                             // a blank new form
+        QVERIFY(!h.editor.isDirty());   // a blank new form
         h.editor.setProperty("name", "STAGE");
         QVERIFY(h.editor.isDirty());
         h.editor.setProperty("name", "");
-        QVERIFY(!h.editor.isDirty());                             // back to what it was
+        QVERIFY(!h.editor.isDirty());   // back to what it was
 
         const QString devId = h.services.environments().environments().first().id;
         h.secrets.write(h.services.environments().environments().first().passwordKey(), "pw", [](bool) {});
         h.editor.load(devId);
         QTRY_COMPARE(h.editor.property("password").toString(), "pw");
-        QVERIFY(!h.editor.isDirty());                             // a loaded secret is not an edit
+        QVERIFY(!h.editor.isDirty());   // a loaded secret is not an edit
         h.editor.setProperty("url", "https://other");
         QVERIFY(h.editor.isDirty());
         h.editor.load(devId);
@@ -69,12 +74,12 @@ private slots:
     void validation()
     {
         Harness h;
-        QVERIFY(!h.editor.validationError().isEmpty());          // no name
+        QVERIFY(!h.editor.validationError().isEmpty());   // no name
         h.editor.setProperty("name", "prod");
         QVERIFY(h.editor.validationError().contains("PROD") || h.editor.validationError().contains("prod"));
         h.editor.setProperty("name", "STAGE");
         QVERIFY(h.editor.validationError().isEmpty());
-        h.editor.setProperty("url", "grafana.local");             // no scheme
+        h.editor.setProperty("url", "grafana.local");   // no scheme
         QVERIFY(!h.editor.validationError().isEmpty());
         QVERIFY(!h.editor.save());
         h.editor.setProperty("url", "https://grafana.stage");
@@ -103,7 +108,7 @@ private slots:
         QVERIFY(!h.secrets.values().contains(env->tokenKey()));   // only the chosen auth's secret
         QCOMPARE(h.session.environmentName(), "STAGE");
         QVERIFY(envChanged.count() >= 1);
-        QCOMPARE(h.http.requests.size(), 1);                      // rediscovery started
+        QCOMPARE(h.http.requests.size(), 1);   // rediscovery started
         QVERIFY(!h.editor.isNew());
     }
 
@@ -198,7 +203,7 @@ private slots:
         h.editor.setProperty("url", "https://grafana.stage");
         h.editor.setProperty("datasourceUid", "uid");
         h.http.script(ok(fixture("grafana/discovery_phase1.json")));
-        h.http.script(std::nullopt);                          // listing the namespaces hangs
+        h.http.script(std::nullopt);   // listing the namespaces hangs
         h.editor.testConnection();
         QCOMPARE(h.editor.testStep(), 0);
         QTRY_COMPARE_WITH_TIMEOUT(h.editor.testStep(), 1, 2000);   // server, login and datasource are fine

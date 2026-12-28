@@ -22,7 +22,8 @@ namespace lvtest {
 
 using namespace lv;
 
-class Harness : public QObject {
+class Harness : public QObject
+{
     Q_OBJECT
     Q_PROPERTY(int requestCount READ requestCount)
     Q_PROPERTY(QString lastShared MEMBER lastShared)
@@ -32,7 +33,10 @@ class Harness : public QObject {
 public:
     explicit Harness(bool configured)
     {
-        services = std::make_unique<AppServices>(http, kv, secrets, qEnvironmentVariableIsSet("LOGVIEWER_TEST_THREADED") ? makeThreadedParseExecutor() : makeInlineParseExecutor());
+        services = std::make_unique<AppServices>(http, kv, secrets,
+                                                 qEnvironmentVariableIsSet("LOGVIEWER_TEST_THREADED")
+                                                     ? makeThreadedParseExecutor()
+                                                     : makeInlineParseExecutor());
         if (configured) {
             Environment dev = *services->environments().find("dev");
             dev.url = QUrl("https://dev-grafana");
@@ -67,9 +71,11 @@ public:
     // what the app asked of it; deliverFile() answers openFile().
     Q_INVOKABLE void plugDevice()
     {
-        session->device()->setShareHandler([this](const QString& title, const QString& url) { lastShared = title + "|" + url; });
-        session->device()->setFileHandlers([this](const QString& name, const QString& content) { lastSaved = name + "|" + content; },
-                                           [this] { ++fileRequests; });
+        session->device()->setShareHandler(
+            [this](const QString& title, const QString& url) { lastShared = title + "|" + url; });
+        session->device()->setFileHandlers(
+            [this](const QString& name, const QString& content) { lastSaved = name + "|" + content; },
+            [this] { ++fileRequests; });
     }
     Q_INVOKABLE void deliverFile(const QString& content) { session->device()->deliverFile(content); }
     Q_INVOKABLE QString lastExpr() const
@@ -87,9 +93,10 @@ public:
         QList<Row> out;
         const char* levels[] = { "error", "warn", "info" };
         for (int i = 0; i < count; ++i)
-            out.append({ now - 1000 - qint64(i) * 1000,
-                         QStringLiteral("payment %1 failed: upstream timeout after %2 ms").arg(48000 + i).arg(30000 + i),
-                         QString::fromLatin1(levels[i % 3]) });
+            out.append(
+                { now - 1000 - qint64(i) * 1000,
+                  QStringLiteral("payment %1 failed: upstream timeout after %2 ms").arg(48000 + i).arg(30000 + i),
+                  QString::fromLatin1(levels[i % 3]) });
         return out;
     }
 
@@ -97,10 +104,21 @@ public:
     // messages, multi-line stack traces, a dozen distinct message shapes.
     Q_INVOKABLE void scriptRealisticLogs(int count) { http.script(ok(labeledLogsBody(realisticRows(count)))); }
     // Entries newer than the first answer's: `count` of them ending `aheadMs` after it.
-    Q_INVOKABLE void scriptRealisticNewer(int count, int aheadMs) { rows(0); http.script(ok(labeledLogsBody(realisticRows(count, baseMs + aheadMs)))); }
+    Q_INVOKABLE void scriptRealisticNewer(int count, int aheadMs)
+    {
+        rows(0);
+        http.script(ok(labeledLogsBody(realisticRows(count, baseMs + aheadMs))));
+    }
     // The next `count` entries after the first `skip` (a "load more" answer).
-    Q_INVOKABLE void scriptRealisticOlder(int count, int skip) { rows(0); http.script(ok(labeledLogsBody(realisticRows(count, baseMs - 1000 - qint64(skip) * 200, skip)))); }
-    Q_INVOKABLE void completeLastRealistic(int count) { http.complete(http.calls.size() - 1, ok(labeledLogsBody(realisticRows(count)))); }
+    Q_INVOKABLE void scriptRealisticOlder(int count, int skip)
+    {
+        rows(0);
+        http.script(ok(labeledLogsBody(realisticRows(count, baseMs - 1000 - qint64(skip) * 200, skip))));
+    }
+    Q_INVOKABLE void completeLastRealistic(int count)
+    {
+        http.complete(http.calls.size() - 1, ok(labeledLogsBody(realisticRows(count))));
+    }
 
     QList<LabeledRow> realisticRows(int count, qint64 newestMs = 0, int first = 0)
     {
@@ -115,52 +133,93 @@ public:
             const int i = first + n;
             const int kind = (i * 7) % 12;
             const char* level = kind == 0 ? "error" : kind < 3 ? "warn" : kind < 11 ? "info" : "debug";
-            const QString trace = QStringLiteral("%1").arg(quint64(0x9e3779b97f4a7c15ULL * quint64(i / 3 + 1)), 16, 16, QLatin1Char('0'));
+            const QString trace =
+                QStringLiteral("%1").arg(quint64(0x9e3779b97f4a7c15ULL * quint64(i / 3 + 1)), 16, 16, QLatin1Char('0'));
             QJsonObject labels{
-                { "_namespace", "prod-core" }, { "_appName", "billing-api" }, { "level", level },
-                { "pod", pods[i % 3] }, { "container", "app" }, { "node", QStringLiteral("ip-10-0-%1-%2").arg(i % 4).arg(i % 250) },
-                { "trace_id", trace }, { "span_id", trace.left(8) },
-                { "method", methods[i % 4] }, { "path", paths[i % 5] }, { "status", QString::number(kind == 0 ? 502 : 200) },
-                { "duration_ms", QString::number(5 + (i * 37) % 4000) }, { "customer_id", QStringLiteral("cus_%1").arg(100000 + i % 977) },
-                { "region", i % 2 ? "eu-west-1" : "us-east-1" }, { "version", "3.14.2" },
+                { "_namespace", "prod-core" },
+                { "_appName", "billing-api" },
+                { "level", level },
+                { "pod", pods[i % 3] },
+                { "container", "app" },
+                { "node", QStringLiteral("ip-10-0-%1-%2").arg(i % 4).arg(i % 250) },
+                { "trace_id", trace },
+                { "span_id", trace.left(8) },
+                { "method", methods[i % 4] },
+                { "path", paths[i % 5] },
+                { "status", QString::number(kind == 0 ? 502 : 200) },
+                { "duration_ms", QString::number(5 + (i * 37) % 4000) },
+                { "customer_id", QStringLiteral("cus_%1").arg(100000 + i % 977) },
+                { "region", i % 2 ? "eu-west-1" : "us-east-1" },
+                { "version", "3.14.2" },
             };
             // Errors carry a multi-line field, like an SQL error with its DETAIL line.
             if (kind == 0)
-                labels.insert("error_detail", QStringLiteral("ERROR: duplicate key value violates unique constraint \"orders_pkey\"\n"
-                                                             "DETAIL: Key (id)=(%1) already exists.").arg(48000 + i % 7));
+                labels.insert("error_detail",
+                              QStringLiteral("ERROR: duplicate key value violates unique constraint \"orders_pkey\"\n"
+                                             "DETAIL: Key (id)=(%1) already exists.")
+                                  .arg(48000 + i % 7));
             QString message;
             switch (kind) {
-            case 0:
-                message = QStringLiteral("payment %1 failed: upstream timeout after %2 ms\n"
-                                         "java.net.SocketTimeoutException: Read timed out\n"
-                                         "\tat java.base/sun.nio.ch.NioSocketImpl.timedRead(NioSocketImpl.java:288)\n"
-                                         "\tat com.example.billing.gateway.Client.charge(Client.java:%3)\n"
-                                         "\tat com.example.billing.ChargeService.run(ChargeService.java:118)\n"
-                                         "\tat com.example.billing.Worker.lambda$start$0(Worker.java:52)\n"
-                                         "\tat java.base/java.lang.Thread.run(Thread.java:1583)")
-                              .arg(48000 + i).arg(30000 + i % 500).arg(200 + i % 40);
-                break;
-            case 1: case 2:
-                message = QStringLiteral("retrying charge %1 (attempt %2/3), backoff %3 ms").arg(48000 + i).arg(1 + i % 3).arg(250 * (1 + i % 3));
-                break;
-            case 3: case 4: case 5:
-                message = QStringLiteral("{\"msg\":\"request handled\",\"method\":\"%1\",\"path\":\"%2\",\"status\":200,"
-                                         "\"duration_ms\":%3,\"customer\":{\"id\":\"cus_%4\",\"plan\":\"pro\",\"country\":\"UZ\"},"
-                                         "\"headers\":{\"user-agent\":\"okhttp/4.12.0\",\"x-request-id\":\"%5\"},\"bytes\":%6}")
-                              .arg(methods[i % 4]).arg(paths[i % 5]).arg(5 + (i * 37) % 4000).arg(100000 + i % 977).arg(trace).arg(512 + i % 9000);
-                break;
-            case 6: case 7:
-                message = QStringLiteral("%1 %2 %3 (%4 ms)").arg(methods[i % 4]).arg(paths[i % 5]).arg(200).arg(5 + (i * 37) % 4000);
-                break;
-            case 8:
-                message = QStringLiteral("cache miss for customer cus_%1, loading from db").arg(100000 + i % 977);
-                break;
-            case 9: case 10:
-                message = QStringLiteral("invoice inv_%1 created for cus_%2: amount=%3.%4 UZS items=%5")
-                              .arg(700000 + i).arg(100000 + i % 977).arg(10000 + i % 90000).arg(i % 100, 2, 10, QLatin1Char('0')).arg(1 + i % 7);
-                break;
-            default:
-                message = QStringLiteral("pool stats: active=%1 idle=%2 waiting=%3").arg(i % 20).arg(20 - i % 20).arg(i % 3);
+                case 0:
+                    message =
+                        QStringLiteral("payment %1 failed: upstream timeout after %2 ms\n"
+                                       "java.net.SocketTimeoutException: Read timed out\n"
+                                       "\tat java.base/sun.nio.ch.NioSocketImpl.timedRead(NioSocketImpl.java:288)\n"
+                                       "\tat com.example.billing.gateway.Client.charge(Client.java:%3)\n"
+                                       "\tat com.example.billing.ChargeService.run(ChargeService.java:118)\n"
+                                       "\tat com.example.billing.Worker.lambda$start$0(Worker.java:52)\n"
+                                       "\tat java.base/java.lang.Thread.run(Thread.java:1583)")
+                            .arg(48000 + i)
+                            .arg(30000 + i % 500)
+                            .arg(200 + i % 40);
+                    break;
+                case 1:
+                case 2:
+                    message = QStringLiteral("retrying charge %1 (attempt %2/3), backoff %3 ms")
+                                  .arg(48000 + i)
+                                  .arg(1 + i % 3)
+                                  .arg(250 * (1 + i % 3));
+                    break;
+                case 3:
+                case 4:
+                case 5:
+                    message =
+                        QStringLiteral(
+                            "{\"msg\":\"request handled\",\"method\":\"%1\",\"path\":\"%2\",\"status\":200,"
+                            "\"duration_ms\":%3,\"customer\":{\"id\":\"cus_%4\",\"plan\":\"pro\",\"country\":\"UZ\"},"
+                            "\"headers\":{\"user-agent\":\"okhttp/4.12.0\",\"x-request-id\":\"%5\"},\"bytes\":%6}")
+                            .arg(methods[i % 4])
+                            .arg(paths[i % 5])
+                            .arg(5 + (i * 37) % 4000)
+                            .arg(100000 + i % 977)
+                            .arg(trace)
+                            .arg(512 + i % 9000);
+                    break;
+                case 6:
+                case 7:
+                    message = QStringLiteral("%1 %2 %3 (%4 ms)")
+                                  .arg(methods[i % 4])
+                                  .arg(paths[i % 5])
+                                  .arg(200)
+                                  .arg(5 + (i * 37) % 4000);
+                    break;
+                case 8:
+                    message = QStringLiteral("cache miss for customer cus_%1, loading from db").arg(100000 + i % 977);
+                    break;
+                case 9:
+                case 10:
+                    message = QStringLiteral("invoice inv_%1 created for cus_%2: amount=%3.%4 UZS items=%5")
+                                  .arg(700000 + i)
+                                  .arg(100000 + i % 977)
+                                  .arg(10000 + i % 90000)
+                                  .arg(i % 100, 2, 10, QLatin1Char('0'))
+                                  .arg(1 + i % 7);
+                    break;
+                default:
+                    message = QStringLiteral("pool stats: active=%1 idle=%2 waiting=%3")
+                                  .arg(i % 20)
+                                  .arg(20 - i % 20)
+                                  .arg(i % 3);
             }
             out.append({ newestMs - qint64(n) * 200, labels, message });
         }
@@ -179,7 +238,8 @@ public:
     std::unique_ptr<Session> session;
 };
 
-class Setup : public QObject {
+class Setup : public QObject
+{
     Q_OBJECT
 
 public slots:
@@ -205,4 +265,4 @@ private:
     std::unique_ptr<Harness> m_harness;
 };
 
-} // namespace lvtest
+}   // namespace lvtest

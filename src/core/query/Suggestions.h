@@ -12,12 +12,13 @@ namespace lv {
 // field → value → number of loaded entries carrying it (the facets).
 using FieldValueCounts = QHash<QString, QHash<QString, int>>;
 
-struct Suggestion {
+struct Suggestion
+{
     enum class Kind { Field, Value };
     Kind kind = Kind::Field;
     QString field;
-    QString value;      // Kind::Value only
-    int count = 0;      // distinct values (Field) or occurrences (Value)
+    QString value;   // Kind::Value only
+    int count = 0;   // distinct values (Field) or occurrences (Value)
     // Search text with the part being typed replaced by this suggestion:
     // "field:" for a field, `field:"value"` for a value.
     QString completedText;
@@ -33,4 +34,4 @@ struct Suggestion {
 // prefix matches rank first, then by count.
 QList<Suggestion> suggest(QStringView searchText, const FieldValueCounts& facets, int limit = 8);
 
-} // namespace lv
+}   // namespace lv

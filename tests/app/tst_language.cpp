@@ -10,16 +10,17 @@
 #include "app/AppServices.h"
 #include "app/Language.h"
 #include "app/Session.h"
-#include "support/FakeHttp.h"
 #include "core/storage/KeyValueStore.h"
+#include "support/FakeHttp.h"
 
 using namespace lv;
 
 namespace {
 QString retry() { return QCoreApplication::translate("ErrorInfo", "Retry"); }
-}
+}   // namespace
 
-class TestLanguage : public QObject {
+class TestLanguage : public QObject
+{
     Q_OBJECT
 
 private slots:

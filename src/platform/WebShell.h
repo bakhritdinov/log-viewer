@@ -19,5 +19,5 @@ void attach(QQuickWindow* window, Session& session);
 // Opens the share link in the page's address, if any; false: start normally.
 bool openInitialLink(Session& session);
 
-} // namespace webshell
-} // namespace lv
+}   // namespace webshell
+}   // namespace lv

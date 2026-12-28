@@ -31,8 +31,13 @@ Environment::Auth authFromName(const QString& s)
 
 QJsonObject toJson(const Environment& e)
 {
-    QJsonObject o{ { "id", e.id }, { "name", e.name }, { "color", e.color }, { "url", e.url.toString() },
-                   { "uid", e.datasourceUid }, { "user", e.user }, { "auth", authName(e.auth) } };
+    QJsonObject o{ { "id", e.id },
+                   { "name", e.name },
+                   { "color", e.color },
+                   { "url", e.url.toString() },
+                   { "uid", e.datasourceUid },
+                   { "user", e.user },
+                   { "auth", authName(e.auth) } };
     if (!e.nsLabel.isEmpty()) o.insert("nsLabel", e.nsLabel);
     if (!e.appLabel.isEmpty()) o.insert("appLabel", e.appLabel);
     return o;
@@ -53,12 +58,9 @@ Environment fromJson(const QJsonObject& o)
     return e;
 }
 
-QString newId()
-{
-    return QUuid::createUuid().toString(QUuid::WithoutBraces);
-}
+QString newId() { return QUuid::createUuid().toString(QUuid::WithoutBraces); }
 
-} // namespace
+}   // namespace
 
 Connection Environment::connection(const QString& password, const QString& token) const
 {
@@ -119,10 +121,7 @@ std::optional<Environment> EnvironmentsStore::findByName(const QString& name) co
     return std::nullopt;
 }
 
-Environment EnvironmentsStore::current() const
-{
-    return find(m_currentId).value_or(m_list.first());
-}
+Environment EnvironmentsStore::current() const { return find(m_currentId).value_or(m_list.first()); }
 
 void EnvironmentsStore::setCurrent(const QString& id)
 {
@@ -172,4 +171,4 @@ void EnvironmentsStore::save()
     m_store.setValue(kCurrentKey, m_currentId);
 }
 
-} // namespace lv
+}   // namespace lv

@@ -11,18 +11,19 @@ class KeyValueStore;
 // User preferences for how the app looks and behaves, stored in settings and
 // shared by the view-models (time format, load size, live tail) and QML
 // (Session.prefs). Every setter keeps the value inside its allowed set.
-class Preferences : public QObject {
+class Preferences : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Use Session.prefs")
 
     // Appearance
-    Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY changed)              // dark, light, system
-    Q_PROPERTY(QString density READ density WRITE setDensity NOTIFY changed)        // compact, normal, comfortable
-    Q_PROPERTY(int rowHeight READ rowHeight NOTIFY changed)                         // from density
+    Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY changed)         // dark, light, system
+    Q_PROPERTY(QString density READ density WRITE setDensity NOTIFY changed)   // compact, normal, comfortable
+    Q_PROPERTY(int rowHeight READ rowHeight NOTIFY changed)                    // from density
     Q_PROPERTY(int logFontSize READ logFontSize WRITE setLogFontSize NOTIFY changed)
     Q_PROPERTY(int messageLines READ messageLines WRITE setMessageLines NOTIFY changed)   // 1 = one line, elided
-    Q_PROPERTY(bool tintRows READ tintRows WRITE setTintRows NOTIFY changed)        // ERROR/WARN rows tinted
+    Q_PROPERTY(bool tintRows READ tintRows WRITE setTintRows NOTIFY changed)              // ERROR/WARN rows tinted
     Q_PROPERTY(bool prettyJson READ prettyJson WRITE setPrettyJson NOTIFY changed)
     // Table
     Q_PROPERTY(QString timeFormat READ timeFormat WRITE setTimeFormat NOTIFY changed)   // ms, s, date
@@ -41,7 +42,8 @@ public:
     // with larger text and two lines on its narrow screen, and loads less and
     // polls live tail less often for memory and mobile traffic; the allowed
     // values are the same everywhere.
-    struct Defaults {
+    struct Defaults
+    {
         int logFontSize = 12;
         int messageLines = 1;
         int loadStep = 5000;
@@ -109,4 +111,4 @@ private:
     KeyValueStore& m_store;
 };
 
-} // namespace lv
+}   // namespace lv

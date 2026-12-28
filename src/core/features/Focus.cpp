@@ -8,7 +8,7 @@ TimeRange around(const LogEntry& anchor, int seconds)
     const auto r = TimeRange::absolute(anchor.timestamp.addSecs(-seconds), anchor.timestamp.addSecs(seconds));
     return r.value_or(TimeRange{});
 }
-} // namespace
+}   // namespace
 
 QString traceIdOf(const LogEntry& entry)
 {
@@ -36,4 +36,4 @@ FocusRequest traceRequest(const SearchSpec& base, const LogEntry& anchor, int se
     return { spec, around(anchor, seconds) };
 }
 
-} // namespace lv
+}   // namespace lv

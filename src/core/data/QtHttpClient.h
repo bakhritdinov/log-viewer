@@ -13,7 +13,8 @@ namespace lv {
 HttpResponse::Failure failureOf(QNetworkReply::NetworkError error, int httpStatus);
 
 // HttpClient over QNetworkAccessManager (desktop, mobile and WebAssembly alike).
-class QtHttpClient : public HttpClient {
+class QtHttpClient : public HttpClient
+{
 public:
     QtHttpClient();
     ~QtHttpClient() override;
@@ -24,4 +25,4 @@ private:
     QNetworkAccessManager* m_manager;
 };
 
-} // namespace lv
+}   // namespace lv

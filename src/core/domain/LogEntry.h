@@ -10,7 +10,8 @@
 namespace lv {
 
 // One log line as returned by the datasource.
-struct LogEntry {
+struct LogEntry
+{
     QDateTime timestamp;
     QString message;
     // Stream labels and structured fields, flattened into one map.
@@ -23,4 +24,4 @@ struct LogEntry {
 
 using LogEntries = QList<LogEntry>;
 
-} // namespace lv
+}   // namespace lv

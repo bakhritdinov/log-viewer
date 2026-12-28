@@ -27,10 +27,7 @@ QString oneOf(const QString& v, const QStringList& allowed, const QString& fallb
 {
     return allowed.contains(v) ? v : fallback;
 }
-int oneOf(int v, const QList<int>& allowed, int fallback)
-{
-    return allowed.contains(v) ? v : fallback;
-}
+int oneOf(int v, const QList<int>& allowed, int fallback) { return allowed.contains(v) ? v : fallback; }
 
 Preferences::Defaults& currentDefaults()
 {
@@ -38,7 +35,7 @@ Preferences::Defaults& currentDefaults()
     return defaults;
 }
 
-} // namespace
+}   // namespace
 
 void Preferences::setDefaults(const Defaults& defaults) { currentDefaults() = defaults; }
 const Preferences::Defaults& Preferences::defaults() { return currentDefaults(); }
@@ -75,10 +72,16 @@ int Preferences::rowHeight() const
     return d == u"compact" ? 22 : d == u"comfortable" ? 34 : 28;
 }
 
-int Preferences::logFontSize() const { return std::clamp(value("logFontSize", defaults().logFontSize).toInt(), 11, 15); }
+int Preferences::logFontSize() const
+{
+    return std::clamp(value("logFontSize", defaults().logFontSize).toInt(), 11, 15);
+}
 void Preferences::setLogFontSize(int v) { set("logFontSize", std::clamp(v, 11, 15)); }
 
-int Preferences::messageLines() const { return std::clamp(value("messageLines", defaults().messageLines).toInt(), 1, 3); }
+int Preferences::messageLines() const
+{
+    return std::clamp(value("messageLines", defaults().messageLines).toInt(), 1, 3);
+}
 void Preferences::setMessageLines(int v) { set("messageLines", std::clamp(v, 1, 3)); }
 
 bool Preferences::tintRows() const { return value("tintRows", false).toBool(); }
@@ -114,10 +117,7 @@ void Preferences::setExtraColumns(const QStringList& v)
     set("extraColumns", clean);
 }
 
-void Preferences::addColumn(const QString& field)
-{
-    setExtraColumns(extraColumns() << field);
-}
+void Preferences::addColumn(const QString& field) { setExtraColumns(extraColumns() << field); }
 
 void Preferences::removeColumn(const QString& field)
 {
@@ -128,16 +128,28 @@ void Preferences::removeColumn(const QString& field)
 
 // ── behaviour ───────────────────────────────────────────────────────────────
 
-int Preferences::loadStep() const { return oneOf(value("loadStep", defaults().loadStep).toInt(), kLoadSteps, defaults().loadStep); }
+int Preferences::loadStep() const
+{
+    return oneOf(value("loadStep", defaults().loadStep).toInt(), kLoadSteps, defaults().loadStep);
+}
 void Preferences::setLoadStep(int v) { set("loadStep", oneOf(v, kLoadSteps, defaults().loadStep)); }
 
 QString Preferences::defaultRange() const { return value("defaultRange", "last").toString(); }
 void Preferences::setDefaultRange(const QString& v) { set("defaultRange", v.isEmpty() ? QStringLiteral("last") : v); }
 
-int Preferences::liveIntervalMs() const { return oneOf(value("liveIntervalMs", defaults().liveIntervalMs).toInt(), kLiveIntervals, defaults().liveIntervalMs); }
-void Preferences::setLiveIntervalMs(int v) { set("liveIntervalMs", oneOf(v, kLiveIntervals, defaults().liveIntervalMs)); }
+int Preferences::liveIntervalMs() const
+{
+    return oneOf(value("liveIntervalMs", defaults().liveIntervalMs).toInt(), kLiveIntervals, defaults().liveIntervalMs);
+}
+void Preferences::setLiveIntervalMs(int v)
+{
+    set("liveIntervalMs", oneOf(v, kLiveIntervals, defaults().liveIntervalMs));
+}
 
-int Preferences::liveBuffer() const { return oneOf(value("liveBuffer", defaults().liveBuffer).toInt(), kLiveBuffers, defaults().liveBuffer); }
+int Preferences::liveBuffer() const
+{
+    return oneOf(value("liveBuffer", defaults().liveBuffer).toInt(), kLiveBuffers, defaults().liveBuffer);
+}
 void Preferences::setLiveBuffer(int v) { set("liveBuffer", oneOf(v, kLiveBuffers, defaults().liveBuffer)); }
 
 // ── formatting ──────────────────────────────────────────────────────────────
@@ -164,4 +176,4 @@ void Preferences::reset()
     emit changed();
 }
 
-} // namespace lv
+}   // namespace lv

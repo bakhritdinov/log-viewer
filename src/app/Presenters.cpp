@@ -9,13 +9,12 @@ namespace lv::presenters {
 
 namespace {
 
-
 QString localTime(qint64 ms, const QString& format)
 {
     return QLocale().toString(QDateTime::fromMSecsSinceEpoch(ms).toLocalTime(), format);
 }
 
-} // namespace
+}   // namespace
 
 // ── Chips ───────────────────────────────────────────────────────────────────
 
@@ -28,10 +27,7 @@ QString oneLine(const QString& text)
     return text.trimmed().replace(lineBreak, QStringLiteral(" ↵ "));
 }
 
-int moreLines(const QString& listMessage)
-{
-    return int(listMessage.count(u'\n'));
-}
+int moreLines(const QString& listMessage) { return int(listMessage.count(u'\n')); }
 
 QList<QVariantMap> chipRows(const QString& searchText)
 {
@@ -39,12 +35,14 @@ QList<QVariantMap> chipRows(const QString& searchText)
     const Query query = Query::parse(searchText);   // keep alive: terms() returns a reference
     for (const QueryTerm& t : query.terms()) {
         if (t.kind == QueryTerm::Kind::Word) {
-            rows << QVariantMap{ { "text", oneLine(t.word) }, { "kind", "word" }, { "field", QString() },
-                                 { "value", t.word }, { "exclude", false }, { "regex", false } };
+            rows << QVariantMap{ { "text", oneLine(t.word) }, { "kind", "word" },   { "field", QString() },
+                                 { "value", t.word },         { "exclude", false }, { "regex", false } };
         } else {
             const FieldFilter& f = t.filter;
-            rows << QVariantMap{ { "text", oneLine(f.toText()) }, { "kind", "filter" }, { "field", f.field },
-                                 { "value", f.value }, { "exclude", f.exclude }, { "regex", f.regex } };
+            rows << QVariantMap{
+                { "text", oneLine(f.toText()) }, { "kind", "filter" }, { "field", f.field }, { "value", f.value },
+                { "exclude", f.exclude },        { "regex", f.regex }
+            };
         }
     }
     return rows;
@@ -59,8 +57,11 @@ QList<QVariantMap> suggestionRows(const QList<Suggestion>& suggestions)
     QList<QVariantMap> rows;
     for (const Suggestion& s : suggestions) {
         rows << QVariantMap{ { "kind", s.kind == Suggestion::Kind::Field ? "field" : "value" },
-                             { "field", s.field }, { "value", s.value }, { "count", s.count },
-                             { "completedText", s.completedText }, { "exclude", s.filter.exclude } };
+                             { "field", s.field },
+                             { "value", s.value },
+                             { "count", s.count },
+                             { "completedText", s.completedText },
+                             { "exclude", s.filter.exclude } };
     }
     return rows;
 }
@@ -81,9 +82,10 @@ QList<QVariantMap> histogramRows(const QList<HistogramBucket>& buckets, qint64 b
     rows.reserve(buckets.size());
     for (const HistogramBucket& b : buckets) {
         rows << QVariantMap{ { "startMs", b.startMs }, { "timeText", localTime(b.startMs, format) },
-                             { "error", b.counts[0] }, { "warn", b.counts[1] }, { "info", b.counts[2] },
-                             { "debug", b.counts[3] }, { "trace", b.counts[4] }, { "other", b.counts[5] },
-                             { "total", b.total() }, { "important", b.counts[0] + b.counts[1] } };
+                             { "error", b.counts[0] }, { "warn", b.counts[1] },
+                             { "info", b.counts[2] },  { "debug", b.counts[3] },
+                             { "trace", b.counts[4] }, { "other", b.counts[5] },
+                             { "total", b.total() },   { "important", b.counts[0] + b.counts[1] } };
     }
     return rows;
 }
@@ -93,7 +95,7 @@ QVariantMap levelTotals(const QList<HistogramBucket>& buckets)
     std::array<int, 6> sum{};
     for (const HistogramBucket& b : buckets)
         for (int i = 0; i < 6; ++i) sum[i] += b.counts[i];
-    return { { "ERROR", sum[0] }, { "WARN", sum[1] }, { "INFO", sum[2] },
+    return { { "ERROR", sum[0] }, { "WARN", sum[1] },  { "INFO", sum[2] },
              { "DEBUG", sum[3] }, { "TRACE", sum[4] }, { "OTHER", sum[5] } };
 }
 
@@ -101,8 +103,8 @@ QVariantMap levelTotals(const QList<HistogramBucket>& buckets)
 
 QByteArrayList facetRoles() { return { "field", "distinct", "total", "expanded", "values" }; }
 
-QList<QVariantMap> facetRows(const FieldValueCounts& facets, const QString& filterText,
-                             const QSet<QString>& expanded, const QList<FieldFilter>& activeFilters)
+QList<QVariantMap> facetRows(const FieldValueCounts& facets, const QString& filterText, const QSet<QString>& expanded,
+                             const QList<FieldFilter>& activeFilters)
 {
     const QString filter = filterText.trimmed().toLower();
     QString keyFilter = filter;
@@ -126,8 +128,10 @@ QList<QVariantMap> facetRows(const FieldValueCounts& facets, const QString& filt
             total += it.value();
             const QString v = it.key().toLower();
             bool keep;
-            if (twoD) keep = fieldMatches && (valueFilter.isEmpty() || v.contains(valueFilter));
-            else keep = filter.isEmpty() || fieldMatches || v.contains(filter);
+            if (twoD)
+                keep = fieldMatches && (valueFilter.isEmpty() || v.contains(valueFilter));
+            else
+                keep = filter.isEmpty() || fieldMatches || v.contains(filter);
             if (keep) values.append({ it.key(), it.value() });
         }
         if (twoD ? (!fieldMatches || values.isEmpty()) : (!fieldMatches && values.isEmpty())) continue;
@@ -140,14 +144,19 @@ QList<QVariantMap> facetRows(const FieldValueCounts& facets, const QString& filt
         for (const auto& [value, count] : values) {
             const bool active = activeFilters.contains(FieldFilter{ field, value, false, false });
             const bool excluded = activeFilters.contains(FieldFilter{ field, value, false, true });
-            valueRows << QVariantMap{ { "value", value }, { "count", count },
+            valueRows << QVariantMap{ { "value", value },
+                                      { "count", count },
                                       { "share", total > 0 ? double(count) / total : 0.0 },
-                                      { "active", active }, { "excluded", excluded } };
+                                      { "active", active },
+                                      { "excluded", excluded } };
         }
         // A value search opens the fields where it found something.
         const bool open = expanded.contains(field) || (!filter.isEmpty() && !(fieldMatches && !twoD));
-        rows << QVariantMap{ { "field", field }, { "distinct", int(counts.size()) }, { "total", total },
-                             { "expanded", open }, { "values", valueRows } };
+        rows << QVariantMap{ { "field", field },
+                             { "distinct", int(counts.size()) },
+                             { "total", total },
+                             { "expanded", open },
+                             { "values", valueRows } };
     }
     return rows;
 }
@@ -156,7 +165,8 @@ QList<QVariantMap> facetRows(const FieldValueCounts& facets, const QString& filt
 
 QByteArrayList patternRoles()
 {
-    return { "templateText", "templateParts", "firstLineParts", "moreLines", "level", "count", "share", "firstSeen", "lastSeen", "examples", "trend", "trendMax" };
+    return { "templateText", "templateParts", "firstLineParts", "moreLines", "level", "count",
+             "share",        "firstSeen",     "lastSeen",       "examples",  "trend", "trendMax" };
 }
 
 QList<QVariantMap> patternRows(const QList<MessagePattern>& patterns)
@@ -177,14 +187,18 @@ QList<QVariantMap> patternRows(const QList<MessagePattern>& patterns)
         const QStringList lines = p.templateText.split(QLatin1Char('\n'));
         QString firstLine = lines.first();
         if (firstLine.endsWith(QLatin1Char('\r'))) firstLine.chop(1);   // CRLF logs
-        rows << QVariantMap{ { "templateText", p.templateText }, { "templateParts", p.templateText.split(QLatin1Char('*')) },
+        rows << QVariantMap{ { "templateText", p.templateText },
+                             { "templateParts", p.templateText.split(QLatin1Char('*')) },
                              { "firstLineParts", firstLine.split(QLatin1Char('*')) },
                              { "moreLines", int(lines.size()) - 1 },
                              { "level", levelName(p.level) },
-                             { "count", p.count }, { "share", maxCount ? double(p.count) / maxCount : 0.0 },
+                             { "count", p.count },
+                             { "share", maxCount ? double(p.count) / maxCount : 0.0 },
                              { "firstSeen", p.firstSeen.toLocalTime().toString(QStringLiteral("HH:mm:ss")) },
                              { "lastSeen", p.lastSeen.toLocalTime().toString(QStringLiteral("HH:mm:ss")) },
-                             { "examples", examples }, { "trend", trend }, { "trendMax", trendMax } };
+                             { "examples", examples },
+                             { "trend", trend },
+                             { "trendMax", trendMax } };
     }
     return rows;
 }
@@ -217,11 +231,13 @@ QVariantMap splitMatch(const QString& name, const QString& query)
 {
     const qsizetype at = query.isEmpty() ? -1 : name.indexOf(query, 0, Qt::CaseInsensitive);
     if (at < 0) return { { "name", name }, { "pre", name }, { "hit", QString() }, { "post", QString() } };
-    return { { "name", name }, { "pre", name.left(at) }, { "hit", name.mid(at, query.size()) },
+    return { { "name", name },
+             { "pre", name.left(at) },
+             { "hit", name.mid(at, query.size()) },
              { "post", name.mid(at + query.size()) } };
 }
 
-} // namespace
+}   // namespace
 
 QVariantList sourceMatches(const QMap<QString, QStringList>& appsByNamespace, const QString& rawQuery)
 {
@@ -252,15 +268,16 @@ QStringList histogramAxis(qint64 fromMs, qint64 toMs, int count)
                          : span <= 600000         ? QStringLiteral("HH:mm:ss")
                                                   : QStringLiteral("HH:mm");
     if (span == 0) count = 1;
-    for (int i = 0; i < count; ++i)
-        out << localTime(count == 1 ? fromMs : fromMs + span * i / (count - 1), format);
+    for (int i = 0; i < count; ++i) out << localTime(count == 1 ? fromMs : fromMs + span * i / (count - 1), format);
     return out;
 }
 
 QString utcOffsetLabel(int offsetSeconds)
 {
     const int minutes = std::abs(offsetSeconds) / 60;
-    QString out = QStringLiteral("UTC%1%2").arg(offsetSeconds < 0 ? QStringLiteral("\u2212") : QStringLiteral("+")).arg(minutes / 60);
+    QString out = QStringLiteral("UTC%1%2")
+                      .arg(offsetSeconds < 0 ? QStringLiteral("\u2212") : QStringLiteral("+"))
+                      .arg(minutes / 60);
     if (minutes % 60) out += QStringLiteral(":%1").arg(minutes % 60, 2, 10, QLatin1Char('0'));
     return out;
 }
@@ -385,7 +402,8 @@ QString highlightStyled(const QString& text, const QStringList& terms, const QSt
         if (to <= pos) continue;
         from = std::max(from, pos);
         out += text.mid(pos, from - pos).toHtmlEscaped();
-        out += QStringLiteral("<b><font color=\"%1\">%2</font></b>").arg(color, text.mid(from, to - from).toHtmlEscaped());
+        out +=
+            QStringLiteral("<b><font color=\"%1\">%2</font></b>").arg(color, text.mid(from, to - from).toHtmlEscaped());
         pos = to;
     }
     out += text.mid(pos).toHtmlEscaped();
@@ -400,8 +418,11 @@ QList<QVariantMap> environmentRows(const QList<Environment>& envs, const QString
 {
     QList<QVariantMap> rows;
     for (const Environment& e : envs) {
-        rows << QVariantMap{ { "id", e.id }, { "name", e.name }, { "color", e.color },
-                             { "configured", e.isConfigured() }, { "current", e.id == currentId },
+        rows << QVariantMap{ { "id", e.id },
+                             { "name", e.name },
+                             { "color", e.color },
+                             { "configured", e.isConfigured() },
+                             { "current", e.id == currentId },
                              { "host", e.url.host() } };
     }
     return rows;
@@ -409,8 +430,8 @@ QList<QVariantMap> environmentRows(const QList<Environment>& envs, const QString
 
 QByteArrayList savedQueryRoles()
 {
-    return { "id", "name", "environmentId", "environmentName", "environmentColor", "namespaceName",
-             "app", "searchText", "rangeKey", "summary" };
+    return { "id",  "name",       "environmentId", "environmentName", "environmentColor", "namespaceName",
+             "app", "searchText", "rangeKey",      "summary" };
 }
 
 QList<QVariantMap> savedQueryRows(const QList<SavedQuery>& queries, const QList<Environment>& envs)
@@ -425,12 +446,19 @@ QList<QVariantMap> savedQueryRows(const QList<SavedQuery>& queries, const QList<
             envColor = e.color;
         }
         const QString search = q.searchText.trimmed().isEmpty() || q.searchText.trimmed() == u"*"
-            ? QCoreApplication::translate("Presenters", "all entries") : q.searchText;
-        rows << QVariantMap{ { "id", q.id }, { "name", q.name }, { "environmentId", q.environmentId },
-                             { "environmentName", envName }, { "environmentColor", envColor },
-                             { "namespaceName", q.namespaceName }, { "app", q.app },
-                             { "searchText", q.searchText }, { "rangeKey", encodeTimeRange(q.range) },
-                             { "summary", QStringLiteral("%1 · %2 · %3").arg(q.app, search, timeRangeShortLabel(q.range)) } };
+                                 ? QCoreApplication::translate("Presenters", "all entries")
+                                 : q.searchText;
+        rows << QVariantMap{ { "id", q.id },
+                             { "name", q.name },
+                             { "environmentId", q.environmentId },
+                             { "environmentName", envName },
+                             { "environmentColor", envColor },
+                             { "namespaceName", q.namespaceName },
+                             { "app", q.app },
+                             { "searchText", q.searchText },
+                             { "rangeKey", encodeTimeRange(q.range) },
+                             { "summary",
+                               QStringLiteral("%1 · %2 · %3").arg(q.app, search, timeRangeShortLabel(q.range)) } };
     }
     return rows;
 }
@@ -447,9 +475,9 @@ QString timeRangeLabel(const TimeRange& range)
             const QDateTime to = range.absoluteTo().toLocalTime();
             const QLocale l;
             if (from.date() == to.date())
-                return QStringLiteral("%1 %2 → %3").arg(l.toString(from.date(), QStringLiteral("d MMM")),
-                                                         from.toString(QStringLiteral("HH:mm")),
-                                                         to.toString(QStringLiteral("HH:mm")));
+                return QStringLiteral("%1 %2 → %3")
+                    .arg(l.toString(from.date(), QStringLiteral("d MMM")), from.toString(QStringLiteral("HH:mm")),
+                         to.toString(QStringLiteral("HH:mm")));
             return QStringLiteral("%1 → %2").arg(l.toString(from, QStringLiteral("d MMM HH:mm")),
                                                  l.toString(to, QStringLiteral("d MMM HH:mm")));
         }
@@ -471,7 +499,7 @@ QString timeRangeShortLabel(const TimeRange& range)
         case TimeRange::Kind::Yesterday: return QCoreApplication::translate("Presenters", "Yesterday");
         case TimeRange::Kind::Absolute:
             return QStringLiteral("%1–%2").arg(range.absoluteFrom().toLocalTime().toString(QStringLiteral("HH:mm")),
-                                              range.absoluteTo().toLocalTime().toString(QStringLiteral("HH:mm")));
+                                               range.absoluteTo().toLocalTime().toString(QStringLiteral("HH:mm")));
         case TimeRange::Kind::Relative: break;
     }
     const qint64 s = range.relativeSeconds();
@@ -481,4 +509,4 @@ QString timeRangeShortLabel(const TimeRange& range)
     return QCoreApplication::translate("Presenters", "%1 s").arg(s);
 }
 
-} // namespace lv::presenters
+}   // namespace lv::presenters

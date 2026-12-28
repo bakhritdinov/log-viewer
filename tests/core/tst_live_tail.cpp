@@ -34,9 +34,10 @@ LogEntry entry(qint64 offsetMs, const QString& msg, QVariantMap fields = {})
     return { kNow.addMSecs(offsetMs), msg, std::move(fields), Level::Info };
 }
 
-} // namespace
+}   // namespace
 
-class TestLiveTail : public QObject {
+class TestLiveTail : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -142,7 +143,7 @@ private slots:
         QCOMPARE(b.pending(), 1);
         b.add({ entry(3, "d") });
         QCOMPARE(b.pending(), 2);
-        QCOMPARE(b.store().size(), 3);                     // capacity kept
+        QCOMPARE(b.store().size(), 3);   // capacity kept
         QCOMPARE(b.store().all().first().message, "d");
         b.setPaused(false);
         QCOMPARE(b.pending(), 0);

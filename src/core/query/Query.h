@@ -9,7 +9,8 @@
 namespace lv {
 
 // `field:"value"` condition. `regex` is `field:~"pattern"`, `exclude` is `-field:"value"`.
-struct FieldFilter {
+struct FieldFilter
+{
     QString field;
     QString value;
     bool regex = false;
@@ -21,7 +22,8 @@ struct FieldFilter {
 };
 
 // One part of a search: a free-text word or a field filter.
-struct QueryTerm {
+struct QueryTerm
+{
     enum class Kind { Word, Filter };
     Kind kind = Kind::Word;
     QString word;
@@ -36,7 +38,8 @@ struct QueryTerm {
 //   field:~pattern           regular expression
 //   -field:value             exclusion (also -field:~pattern)
 // Empty parts and a bare "*" are ignored.
-class Query {
+class Query
+{
 public:
     static Query parse(QStringView text);
     // Parses one part ("field:value" or a word). An empty or "*" part yields a
@@ -59,10 +62,11 @@ private:
 };
 
 // A mistake in the search text that would make the server query wrong.
-struct QueryProblem {
+struct QueryProblem
+{
     enum class Kind { None, UnclosedQuote, BadRegex, EmptyValue };
     Kind kind = Kind::None;
-    QString field;          // the field it concerns (empty for a free-text part)
+    QString field;   // the field it concerns (empty for a free-text part)
     bool ok() const { return kind == Kind::None; }
 };
 // The first problem in the search text, or Kind::None.
@@ -86,4 +90,4 @@ QString removeQueryTerm(QStringView text, int termIndex);
 // "yyyy-MM-dd HH:mm:ss.zzz"; null/invalid becomes an empty string.
 QString formatFieldValue(const QVariant& value);
 
-} // namespace lv
+}   // namespace lv

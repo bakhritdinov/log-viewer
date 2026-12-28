@@ -13,7 +13,8 @@ namespace lv {
 namespace {
 
 #if QT_CONFIG(thread) && QT_CONFIG(future)
-class ThreadedParseExecutor : public ParseExecutor {
+class ThreadedParseExecutor : public ParseExecutor
+{
 public:
     void parseLogs(QByteArray body, QObject* context, std::function<void(ParsedLogs)> done) override
     {
@@ -32,7 +33,9 @@ public:
     void run(QObject* context, std::function<Apply()> work) override
     {
         auto promise = std::make_shared<QPromise<Apply>>();
-        promise->future().then(context, [](const Apply& apply) { if (apply) apply(); });
+        promise->future().then(context, [](const Apply& apply) {
+            if (apply) apply();
+        });
         QThreadPool::globalInstance()->start([promise, work = std::move(work)] {
             promise->start();
             promise->addResult(work());
@@ -42,13 +45,13 @@ public:
 };
 #endif
 
-class InlineParseExecutor : public ParseExecutor {
+class InlineParseExecutor : public ParseExecutor
+{
 public:
     void parseLogs(QByteArray body, QObject* context, std::function<void(ParsedLogs)> done) override
     {
-        QTimer::singleShot(0, context, [body = std::move(body), done = std::move(done)] {
-            done(parseLogsResponse(body));
-        });
+        QTimer::singleShot(0, context,
+                           [body = std::move(body), done = std::move(done)] { done(parseLogsResponse(body)); });
     }
 
     void run(QObject* context, std::function<Apply()> work) override
@@ -59,7 +62,7 @@ public:
     }
 };
 
-} // namespace
+}   // namespace
 
 std::unique_ptr<ParseExecutor> makeThreadedParseExecutor()
 {
@@ -70,14 +73,8 @@ std::unique_ptr<ParseExecutor> makeThreadedParseExecutor()
 #endif
 }
 
-std::unique_ptr<ParseExecutor> makeInlineParseExecutor()
-{
-    return std::make_unique<InlineParseExecutor>();
-}
+std::unique_ptr<ParseExecutor> makeInlineParseExecutor() { return std::make_unique<InlineParseExecutor>(); }
 
-std::unique_ptr<ParseExecutor> makeDefaultParseExecutor()
-{
-    return makeThreadedParseExecutor();
-}
+std::unique_ptr<ParseExecutor> makeDefaultParseExecutor() { return makeThreadedParseExecutor(); }
 
-} // namespace lv
+}   // namespace lv

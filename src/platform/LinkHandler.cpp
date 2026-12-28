@@ -6,8 +6,8 @@
 #include <QGuiApplication>
 #include <QLocalServer>
 #include <QLocalSocket>
-#include <QWindow>
 #include <QSettings>
+#include <QWindow>
 
 #include "app/Session.h"
 
@@ -26,7 +26,7 @@ QString serverName()
     return QStringLiteral("LogViewer-") + user;
 }
 
-} // namespace
+}   // namespace
 
 LinkHandler::LinkHandler(QObject* parent) : QObject(parent) {}
 
@@ -124,4 +124,4 @@ void LinkHandler::registerScheme()
 #endif
 }
 
-} // namespace lv
+}   // namespace lv

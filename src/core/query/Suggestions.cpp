@@ -6,7 +6,8 @@ namespace lv {
 
 namespace {
 
-struct Split {
+struct Split
+{
     QString head;   // everything before the part being typed, incl. trailing " AND "
     QString part;   // the part being typed, untrimmed
 };
@@ -28,7 +29,8 @@ int matchRank(const QString& candidate, const QString& needle)
     return -1;
 }
 
-struct Ranked {
+struct Ranked
+{
     int rank;
     Suggestion s;
 };
@@ -39,7 +41,8 @@ QList<Suggestion> topN(QList<Ranked> ranked, int limit)
         if (a.rank != b.rank) return a.rank < b.rank;
         if (a.s.count != b.s.count) return a.s.count > b.s.count;
         return QString::compare(a.s.kind == Suggestion::Kind::Value ? a.s.value : a.s.field,
-                                b.s.kind == Suggestion::Kind::Value ? b.s.value : b.s.field) < 0;
+                                b.s.kind == Suggestion::Kind::Value ? b.s.value : b.s.field)
+             < 0;
     });
     QList<Suggestion> out;
     for (const Ranked& r : ranked) {
@@ -49,7 +52,7 @@ QList<Suggestion> topN(QList<Ranked> ranked, int limit)
     return out;
 }
 
-} // namespace
+}   // namespace
 
 QList<Suggestion> suggest(QStringView searchText, const FieldValueCounts& facets, int limit)
 {
@@ -100,4 +103,4 @@ QList<Suggestion> suggest(QStringView searchText, const FieldValueCounts& facets
     return topN(ranked, limit);
 }
 
-} // namespace lv
+}   // namespace lv

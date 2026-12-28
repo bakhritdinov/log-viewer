@@ -19,9 +19,10 @@ MessagePattern pattern(const QString& text, Level level, int count, qint64 first
     p.lastSeen = QDateTime::fromMSecsSinceEpoch(firstMs + count * 10);
     return p;
 }
-}
+}   // namespace
 
-class TestPresenters : public QObject {
+class TestPresenters : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -84,12 +85,12 @@ private slots:
         QCOMPARE(rows.size(), 1);
         const QVariantMap ns = rows[0].toMap();
         QCOMPARE(ns["name"].toString(), "prod-core");
-        QCOMPARE(ns["hit"].toString(), "");          // matched through an app
+        QCOMPARE(ns["hit"].toString(), "");   // matched through an app
         const QVariantMap app = ns["apps"].toList()[0].toMap();
         QCOMPARE(app["pre"].toString(), "");
         QCOMPARE(app["hit"].toString(), "bill");
         QCOMPARE(app["post"].toString(), "ing-api");
-        QCOMPARE(ns["appCount"].toInt(), 2);         // the namespace still has two
+        QCOMPARE(ns["appCount"].toInt(), 2);   // the namespace still has two
 
         rows = sourceMatches(apps, "edge");
         QCOMPARE(rows.size(), 1);
@@ -101,8 +102,7 @@ private slots:
 
     void sortPatternsOrders()
     {
-        QList<MessagePattern> p{ pattern("info", Level::Info, 50, 3000),
-                                 pattern("error", Level::Error, 10, 2000),
+        QList<MessagePattern> p{ pattern("info", Level::Info, 50, 3000), pattern("error", Level::Error, 10, 2000),
                                  pattern("unknown", Level::Unknown, 99, 1000),
                                  pattern("error2", Level::Error, 30, 4000) };
         sortPatterns(p, "count");
@@ -116,9 +116,9 @@ private slots:
         QCOMPARE(p[1].templateText, "error");
         QCOMPARE(p[2].templateText, "info");
         QCOMPARE(p[3].templateText, "unknown");
-        sortPatterns(p, "last");                            // most recent first
-        QCOMPARE(p[0].templateText, "error2");             // 4300
-        QCOMPARE(p[1].templateText, "info");               // 3500
+        sortPatterns(p, "last");                 // most recent first
+        QCOMPARE(p[0].templateText, "error2");   // 4300
+        QCOMPARE(p[1].templateText, "info");     // 3500
         QCOMPARE(p[2].templateText, "error");
         QCOMPARE(p[3].templateText, "unknown");
     }
@@ -140,14 +140,15 @@ private slots:
         QCOMPARE(crlf[0]["moreLines"].toInt(), 1);
     }
 
-
     void histogramAxisSpreadsLabels()
     {
         // Evenly spaced times over the span, not every n-th bucket.
         const qint64 from = QDateTime(QDate(2026, 10, 15), QTime(20, 7)).toMSecsSinceEpoch();
-        QCOMPARE(histogramAxis(from, from + 4 * 3600000, 5), QStringList({ "20:07", "21:07", "22:07", "23:07", "00:07" }));
+        QCOMPARE(histogramAxis(from, from + 4 * 3600000, 5),
+                 QStringList({ "20:07", "21:07", "22:07", "23:07", "00:07" }));
         // A short span shows seconds.
-        QCOMPARE(histogramAxis(from, from + 300000, 5), QStringList({ "20:07:00", "20:08:15", "20:09:30", "20:10:45", "20:12:00" }));
+        QCOMPARE(histogramAxis(from, from + 300000, 5),
+                 QStringList({ "20:07:00", "20:08:15", "20:09:30", "20:10:45", "20:12:00" }));
         QCOMPARE(histogramAxis(from, from, 5), QStringList({ "20:07:00" }));
         QVERIFY(histogramAxis(from, from - 1, 5).isEmpty());
     }
@@ -161,16 +162,17 @@ private slots:
 
     void jsonIsColoured()
     {
-        const JsonColors colors { "K", "S", "N", "B", "Z", "P" };
-        const QString out = jsonStyled("{\n    \"a<b\": \"x & y\",\n    \"n\": -1.5e3,\n    \"ok\": true,\n    \"no\": null\n}", colors);
-        QVERIFY(out.contains("<font color=\"K\">&quot;a&lt;b&quot;</font>"));               // key, escaped
+        const JsonColors colors{ "K", "S", "N", "B", "Z", "P" };
+        const QString out = jsonStyled(
+            "{\n    \"a<b\": \"x & y\",\n    \"n\": -1.5e3,\n    \"ok\": true,\n    \"no\": null\n}", colors);
+        QVERIFY(out.contains("<font color=\"K\">&quot;a&lt;b&quot;</font>"));                // key, escaped
         QVERIFY(out.contains("<font color=\"S\">&quot;x&nbsp;&amp;&nbsp;y&quot;</font>"));   // string value
         QVERIFY(out.contains("<font color=\"N\">-1.5e3</font>"));
         QVERIFY(out.contains("<font color=\"B\">true</font>"));
         QVERIFY(out.contains("<font color=\"Z\">null</font>"));
         QVERIFY(out.contains("<font color=\"P\">{</font>"));
         QVERIFY(out.contains("<font color=\"P\">,</font>"));
-        QVERIFY(out.contains("<br>&nbsp;&nbsp;&nbsp;&nbsp;"));                         // indentation kept
+        QVERIFY(out.contains("<br>&nbsp;&nbsp;&nbsp;&nbsp;"));   // indentation kept
         QVERIFY(!out.contains('\n'));
         // An escaped quote does not end the string.
         QVERIFY(jsonStyled("\"a\\\"b\"", colors).contains("<font color=\"S\">&quot;a\\&quot;b&quot;</font>"));

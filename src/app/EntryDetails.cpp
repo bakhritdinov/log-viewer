@@ -34,7 +34,9 @@ EntryDetails EntryDetails::from(const LogEntry& e)
     // The entry as it came from Grafana, as in 2.8: { timestamp, message, fields }
     // in that order. A JSON message is embedded as data, not as an escaped string.
     const auto nested = [](const QJsonDocument& doc) {
-        return QString::fromUtf8(doc.toJson(QJsonDocument::Indented)).trimmed().replace(u'\n', QStringLiteral("\n    "));
+        return QString::fromUtf8(doc.toJson(QJsonDocument::Indented))
+            .trimmed()
+            .replace(u'\n', QStringLiteral("\n    "));
     };
     const auto quoted = [](const QString& text) {
         const QString array = QString::fromUtf8(QJsonDocument(QJsonArray{ text }).toJson(QJsonDocument::Compact));
@@ -52,4 +54,4 @@ EntryDetails EntryDetails::from(const LogEntry& e)
     return d;
 }
 
-} // namespace lv
+}   // namespace lv

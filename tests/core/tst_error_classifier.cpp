@@ -10,7 +10,8 @@ using K = RequestError::Kind;
 Q_DECLARE_METATYPE(lv::HttpResponse)
 Q_DECLARE_METATYPE(lv::RequestError::Kind)
 
-class TestErrorClassifier : public QObject {
+class TestErrorClassifier : public QObject
+{
     Q_OBJECT
 
 private slots:

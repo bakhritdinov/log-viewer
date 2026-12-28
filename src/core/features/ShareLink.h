@@ -10,13 +10,14 @@ namespace lv {
 
 // The part of a search that can be handed to a colleague. No URL or secrets:
 // the environment travels by name and must exist on the receiving side.
-struct SharedView {
+struct SharedView
+{
     QString environment;
     QString namespaceName;
     QString app;
     QString searchText;
     TimeRange range;
-    qint64 anchorMs = 0;       // entry to highlight; 0 = none
+    qint64 anchorMs = 0;   // entry to highlight; 0 = none
 
     bool operator==(const SharedView& other) const = default;
 };
@@ -34,4 +35,4 @@ QUrl webShareUrl(const QUrl& base, const SharedView& view);
 // ours, misses the environment/namespace/app, or carries an invalid range.
 std::optional<SharedView> parseShareUrl(const QUrl& url);
 
-} // namespace lv
+}   // namespace lv

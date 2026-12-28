@@ -7,12 +7,12 @@
 #include <QQuickWindow>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include "WebShell.h"
 #include "app/AppServices.h"
 #include "app/Language.h"
 #include "app/Preferences.h"
 #include "app/Session.h"
 #include "app/UpdateService.h"
-#include "WebShell.h"
 #ifdef LOGVIEWER_KEYCHAIN
 #include "KeychainSecretStore.h"
 #endif
@@ -66,7 +66,7 @@ int main(int argc, char* argv[])
     lv::RetryingHttpClient http(network);
     lv::ClassifyOptions classify;
 #ifdef Q_OS_WASM
-    classify.browser = true;      // a failed fetch() may be CORS: the error says so
+    classify.browser = true;   // a failed fetch() may be CORS: the error says so
 #endif
     lv::AppServices services(http, settings, secrets, lv::makeDefaultParseExecutor(), classify);
 
@@ -80,10 +80,12 @@ int main(int argc, char* argv[])
 
     QQmlApplicationEngine engine;
     language.attachEngine(&engine);
-    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
-                     [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
+    QObject::connect(
+        &engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(-1); },
+        Qt::QueuedConnection);
     engine.loadFromModule(LOGVIEWER_UI_MODULE, "Main");
-    auto* window = engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst());
+    auto* window =
+        engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst());
 #ifdef Q_OS_WASM
     // In the browser the window is the whole page (its size follows the tab).
     if (window) window->showFullScreen();
@@ -94,7 +96,8 @@ int main(int argc, char* argv[])
 #endif
 
     // The update check at start-up (throttled inside; off in Settings → Version).
-    if (auto* updates = engine.singletonInstance<lv::UpdateService*>("LogViewer.App", "Updates"); updates && updates->autoCheck())
+    if (auto* updates = engine.singletonInstance<lv::UpdateService*>("LogViewer.App", "Updates");
+        updates && updates->autoCheck())
         updates->checkForUpdates();
 
     lv::runLegacyMigration(services, [&](bool) {

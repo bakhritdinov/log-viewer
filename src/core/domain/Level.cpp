@@ -4,7 +4,8 @@ namespace lv {
 
 namespace {
 
-struct LevelSpec {
+struct LevelSpec
+{
     Level level;
     QLatin1StringView name;
     QStringList synonyms;
@@ -15,16 +16,18 @@ const QList<LevelSpec>& specs()
     // Must stay in sync with the server-side filter: every synonym listed here is
     // also what levelFromString() accepts, so client and server agree on buckets.
     static const QList<LevelSpec> all = {
-        { Level::Error, QLatin1StringView("ERROR"), { "err", "error", "fatal", "crit", "critical", "panic", "alert", "emerg", "emergency", "severe" } },
-        { Level::Warn,  QLatin1StringView("WARN"),  { "warn", "warning" } },
-        { Level::Info,  QLatin1StringView("INFO"),  { "info", "notice", "information" } },
+        { Level::Error,
+          QLatin1StringView("ERROR"),
+          { "err", "error", "fatal", "crit", "critical", "panic", "alert", "emerg", "emergency", "severe" } },
+        { Level::Warn, QLatin1StringView("WARN"), { "warn", "warning" } },
+        { Level::Info, QLatin1StringView("INFO"), { "info", "notice", "information" } },
         { Level::Debug, QLatin1StringView("DEBUG"), { "debug", "dbg" } },
         { Level::Trace, QLatin1StringView("TRACE"), { "trace" } },
     };
     return all;
 }
 
-} // namespace
+}   // namespace
 
 Level levelFromString(QStringView raw)
 {
@@ -75,4 +78,4 @@ Level levelFromFields(const QVariantMap& fields)
     return Level::Unknown;
 }
 
-} // namespace lv
+}   // namespace lv

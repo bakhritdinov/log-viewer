@@ -20,11 +20,11 @@ namespace lv {
 // Everything the view-models need from the outside world. The platform layer
 // builds the real thing (QNetworkAccessManager, QSettings, OS keychain); tests
 // build one from fakes. Owns the stores; does not own http/secrets/settings.
-class AppServices {
+class AppServices
+{
 public:
-    AppServices(HttpClient& http, KeyValueStore& settings, SecretStore& secrets,
-                std::unique_ptr<ParseExecutor> parser, ClassifyOptions classify = {},
-                Clock clock = systemClock());
+    AppServices(HttpClient& http, KeyValueStore& settings, SecretStore& secrets, std::unique_ptr<ParseExecutor> parser,
+                ClassifyOptions classify = {}, Clock clock = systemClock());
 
     HttpClient& http() const { return m_http; }
     KeyValueStore& settings() const { return m_settings; }
@@ -70,4 +70,4 @@ private:
 // passwords) removed. `done(true)` also when there was nothing to migrate.
 void runLegacyMigration(AppServices& services, std::function<void(bool ok)> done);
 
-} // namespace lv
+}   // namespace lv

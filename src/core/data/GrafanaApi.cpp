@@ -37,7 +37,8 @@ QJsonObject baseQuery(const Connection& c, const QString& expr)
     return q;
 }
 
-struct Frames {
+struct Frames
+{
     QJsonArray frames;
     QString error;
 };
@@ -74,7 +75,7 @@ void addPair(StreamMap& streams, const QString& ns, QString app, int* added = nu
     if (added) ++*added;
 }
 
-} // namespace
+}   // namespace
 
 QByteArray Connection::authorizationHeader() const
 {
@@ -83,8 +84,8 @@ QByteArray Connection::authorizationHeader() const
     return {};
 }
 
-HttpRequest logsQueryRequest(const Connection& c, const QString& expr, const QString& from,
-                             const QString& to, int limit)
+HttpRequest logsQueryRequest(const Connection& c, const QString& expr, const QString& from, const QString& to,
+                             int limit)
 {
     QJsonObject q = baseQuery(c, expr);
     q["queryType"] = "range";
@@ -181,11 +182,17 @@ DiscoveryResult parseDiscoveryResponse(const QByteArray& body)
             for (auto it = labels.begin(); it != labels.end(); ++it) seen.insert(it.key());
             if (out.nsLabel.isEmpty()) {
                 for (const QString& cand : namespaceLabelCandidates())
-                    if (labels.contains(cand)) { out.nsLabel = cand; break; }
+                    if (labels.contains(cand)) {
+                        out.nsLabel = cand;
+                        break;
+                    }
             }
             if (out.appLabel.isEmpty()) {
                 for (const QString& cand : appLabelCandidates())
-                    if (labels.contains(cand)) { out.appLabel = cand; break; }
+                    if (labels.contains(cand)) {
+                        out.appLabel = cand;
+                        break;
+                    }
             }
             if (!out.found()) continue;
             addPair(out.streams, labels.value(out.nsLabel).toString(), labels.value(out.appLabel).toString());
@@ -198,8 +205,7 @@ DiscoveryResult parseDiscoveryResponse(const QByteArray& body)
     return out;
 }
 
-int mergeStreamPairs(const QByteArray& body, const QString& nsLabel, const QString& appLabel,
-                     StreamMap& streams)
+int mergeStreamPairs(const QByteArray& body, const QString& nsLabel, const QString& appLabel, StreamMap& streams)
 {
     const Frames f = framesOf(body);
     int added = 0;
@@ -210,19 +216,19 @@ int mergeStreamPairs(const QByteArray& body, const QString& nsLabel, const QStri
         const int lineCol = columnIndex(fields, { QLatin1StringView("Line"), QLatin1StringView("message") });
         const int labelsCol = columnIndex(fields, { QLatin1StringView("labels") });
         const QJsonArray lines = lineCol >= 0 && lineCol < values.size() ? values.at(lineCol).toArray() : QJsonArray{};
-        const QJsonArray labels = labelsCol >= 0 && labelsCol < values.size() ? values.at(labelsCol).toArray() : QJsonArray{};
+        const QJsonArray labels =
+            labelsCol >= 0 && labelsCol < values.size() ? values.at(labelsCol).toArray() : QJsonArray{};
         // VictoriaLogs returns stats as log-shaped frames: older plugins put the
         // grouped fields as a JSON object in the line, newer ones in the labels
         // column and leave the line empty.
         const qsizetype rows = std::max(lines.size(), labels.size());
         for (qsizetype i = 0; i < rows; ++i) {
             QJsonObject row = labels.at(i).toObject();
-            if (!row.contains(nsLabel))
-                row = QJsonDocument::fromJson(lines.at(i).toString().toUtf8()).object();
+            if (!row.contains(nsLabel)) row = QJsonDocument::fromJson(lines.at(i).toString().toUtf8()).object();
             addPair(streams, row.value(nsLabel).toString(), row.value(appLabel).toString(), &added);
         }
     }
     return added;
 }
 
-} // namespace lv
+}   // namespace lv

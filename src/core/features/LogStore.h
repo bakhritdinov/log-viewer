@@ -8,12 +8,14 @@ namespace lv {
 
 // The loaded entries of one search: newest first, without duplicates, with an
 // optional view filter (histogram click) and page slicing over the filtered set.
-class LogStore {
+class LogStore
+{
 public:
     // Client-side narrowing; [fromMs, toMs) when toMs > 0, an exact level, and a
     // message template (see templateMessage()) to keep or, with
     // excludeTemplate, to hide.
-    struct Filter {
+    struct Filter
+    {
         qint64 fromMs = 0;
         qint64 toMs = 0;
         Level level = Level::Unknown;
@@ -24,7 +26,10 @@ public:
         // WARN and ERROR only (what the histogram draws), without naming a level.
         bool problemsOnly = false;
 
-        bool isActive() const { return toMs > 0 || level != Level::Unknown || problemsOnly || !messageTemplate.isEmpty(); }
+        bool isActive() const
+        {
+            return toMs > 0 || level != Level::Unknown || problemsOnly || !messageTemplate.isEmpty();
+        }
         bool matches(const LogEntry& e) const;
         bool operator==(const Filter& other) const = default;
     };
@@ -73,4 +78,4 @@ private:
 // Identity of an entry for de-duplication across overlapping batches.
 quint64 entryKey(const LogEntry& entry);
 
-} // namespace lv
+}   // namespace lv

@@ -12,9 +12,10 @@ Q_DECLARE_METATYPE(lv::RequestError)
 
 namespace {
 Connection conn() { return { QUrl("https://g"), "uid", "u", "p", {} }; }
-} // namespace
+}   // namespace
 
-class TestLabelDiscovery : public QObject {
+class TestLabelDiscovery : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -36,11 +37,18 @@ private slots:
         QVERIFY(done.wait(1000));
         QVERIFY(!d.isRunning());
         QCOMPARE(http.requests.size(), 2);
-        QVERIFY(jsonBody(http.requests.at(1)).value("queries").toArray().first().toObject()
-                    .value("expr").toString().contains("stats by (_namespace, _appName)"));
+        QVERIFY(jsonBody(http.requests.at(1))
+                    .value("queries")
+                    .toArray()
+                    .first()
+                    .toObject()
+                    .value("expr")
+                    .toString()
+                    .contains("stats by (_namespace, _appName)"));
         const auto r = done.first().first().value<DiscoveryResult>();
         QCOMPARE(r.nsLabel, "_namespace");
-        QCOMPARE(r.streams.value("prod-core"), (QStringList{ "billing-api", "billing-gw", "unknown", "billing-worker" }));
+        QCOMPARE(r.streams.value("prod-core"),
+                 (QStringList{ "billing-api", "billing-gw", "unknown", "billing-worker" }));
         QCOMPARE(r.streams.value("prod-data"), QStringList{ "etl" });
     }
 
@@ -53,7 +61,7 @@ private slots:
         QSignalSpy labels(&d, &LabelDiscovery::labelsFound);
         d.start(conn(), "_namespace", "_appName");
         QVERIFY(done.wait(1000));
-        QCOMPARE(http.requests.size(), 1);                   // the pairs only
+        QCOMPARE(http.requests.size(), 1);   // the pairs only
         QCOMPARE(labels.count(), 1);
         const auto r = done.first().first().value<DiscoveryResult>();
         QCOMPARE(r.nsLabel, "_namespace");

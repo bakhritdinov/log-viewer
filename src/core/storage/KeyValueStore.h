@@ -10,7 +10,8 @@ class QSettings;
 namespace lv {
 
 // Persistent settings seam (QSettings in the app, a map in tests).
-class KeyValueStore {
+class KeyValueStore
+{
 public:
     virtual ~KeyValueStore() = default;
     virtual QVariant value(const QString& key, const QVariant& fallback = {}) const = 0;
@@ -20,7 +21,8 @@ public:
     virtual QStringList allKeys() const = 0;
 };
 
-class QSettingsStore : public KeyValueStore {
+class QSettingsStore : public KeyValueStore
+{
 public:
     // Uses the application's default QSettings (organization/application names).
     QSettingsStore();
@@ -38,7 +40,8 @@ private:
     bool m_owned;
 };
 
-class MemoryStore : public KeyValueStore {
+class MemoryStore : public KeyValueStore
+{
 public:
     QVariant value(const QString& key, const QVariant& fallback = {}) const override
     {
@@ -53,4 +56,4 @@ private:
     QHash<QString, QVariant> m_values;
 };
 
-} // namespace lv
+}   // namespace lv

@@ -43,9 +43,10 @@ QVariant settingValue(const LegacyMigration& m, const QString& key)
     return {};
 }
 
-} // namespace
+}   // namespace
 
-class TestMigration : public QObject {
+class TestMigration : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -106,8 +107,8 @@ private slots:
         QCOMPARE(m.keysToRemove.size(), 3);
         for (const char* k : { "PROD/ecotone/host", "PROD/ecotone/password", "ecotone/filters/autoRefresh" })
             QVERIFY2(m.keysToRemove.contains(QLatin1StringView(k)), k);
-        for (const char* k : { "currentEnv", "lastTimeRange", "DEV/url", "DEV/pass", "PROD/lastApp",
-                               "theme/dark", "searchHistory", "histogram/height" })
+        for (const char* k : { "currentEnv", "lastTimeRange", "DEV/url", "DEV/pass", "PROD/lastApp", "theme/dark",
+                               "searchHistory", "histogram/height" })
             QVERIFY2(!m.keysToRemove.contains(QLatin1StringView(k)), k);
     }
 

@@ -10,7 +10,8 @@ namespace lv {
 
 // The log stream being searched: one namespace/app pair under the label names
 // discovered for the datasource (e.g. `_namespace` / `_appName`).
-struct StreamSelector {
+struct StreamSelector
+{
     QString namespaceLabel;
     QString namespaceValue;
     QString appLabel;
@@ -19,7 +20,8 @@ struct StreamSelector {
     bool operator==(const StreamSelector& other) const = default;
 };
 
-struct LogsQLRequest {
+struct LogsQLRequest
+{
     StreamSelector stream;
     Query query;
     // Time filter, see timeRangeFilter() / timeSinceFilter(); empty to omit.
@@ -45,4 +47,4 @@ QString levelFilterExpression(Level level);
 // Full query: `{ns="…", app="…"} <time filter> <level> <terms…>`.
 QString buildLogsQL(const LogsQLRequest& request);
 
-} // namespace lv
+}   // namespace lv

@@ -4,7 +4,8 @@ namespace lv {
 
 namespace {
 
-class RetryingCall : public HttpCall {
+class RetryingCall : public HttpCall
+{
 public:
     RetryingCall(HttpClient& inner, HttpRequest request, QList<int> delaysMs)
         : m_inner(inner), m_request(std::move(request)), m_delaysMs(std::move(delaysMs))
@@ -19,7 +20,7 @@ public:
         if (m_done) return;
         m_wait.stop();
         if (m_current) {
-            m_current->abort();          // finishes with Cancelled → passed on
+            m_current->abort();   // finishes with Cancelled → passed on
             return;
         }
         HttpResponse r;
@@ -59,12 +60,11 @@ private:
     bool m_done = false;
 };
 
-} // namespace
+}   // namespace
 
 RetryingHttpClient::RetryingHttpClient(HttpClient& inner, QList<int> delaysMs)
     : m_inner(inner), m_delaysMs(std::move(delaysMs))
-{
-}
+{}
 
 HttpCall* RetryingHttpClient::send(const HttpRequest& request)
 {
@@ -78,15 +78,13 @@ bool RetryingHttpClient::isTransient(const HttpResponse& response)
         case F::HostNotFound:
         case F::ConnectionRefused:
         case F::RemoteClosed:
-        case F::Other:
-            return true;
+        case F::Other: return true;
         case F::None:
         case F::Timeout:
         case F::Tls:
-        case F::Cancelled:
-            return false;
+        case F::Cancelled: return false;
     }
     return false;
 }
 
-} // namespace lv
+}   // namespace lv

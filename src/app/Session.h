@@ -28,7 +28,8 @@ class DeviceBridge;
 // The state of the log search shared by every design: environment, source
 // (namespace/app), time range, search text, loaded entries and everything
 // derived from them. QML only renders it and calls its invokables.
-class Session : public QObject {
+class Session : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
@@ -55,7 +56,8 @@ class Session : public QObject {
     Q_PROPERTY(QStringList searchTerms READ searchTerms NOTIFY searchTextChanged)
     Q_PROPERTY(QStringList history READ history NOTIFY historyChanged)
     Q_PROPERTY(QStringList historyLabels READ historyLabels NOTIFY historyChanged)   // the same on one line
-    Q_PROPERTY(QString appliedSearchText READ appliedSearchText NOTIFY appliedSearchChanged)   // the text of the last search run
+    Q_PROPERTY(QString appliedSearchText READ appliedSearchText NOTIFY
+                   appliedSearchChanged)                                         // the text of the last search run
     Q_PROPERTY(QString searchError READ searchError NOTIFY searchErrorChanged)   // why search() refused the text
     // Time range
     Q_PROPERTY(QString timeRangeKey READ timeRangeKey NOTIFY timeRangeChanged)
@@ -91,7 +93,8 @@ class Session : public QObject {
     // A time bucket or a pattern narrows the list (a level alone shows on the legend).
     Q_PROPERTY(bool histogramRangeOrPatternFilter READ histogramRangeOrPatternFilter NOTIFY histogramFilterChanged)
     Q_PROPERTY(QString histogramFilterLabel READ histogramFilterLabel NOTIFY histogramFilterChanged)
-    Q_PROPERTY(qint64 histogramFilterFromMs READ histogramFilterFromMs NOTIFY histogramFilterChanged)   // 0: no interval
+    Q_PROPERTY(
+        qint64 histogramFilterFromMs READ histogramFilterFromMs NOTIFY histogramFilterChanged)   // 0: no interval
     Q_PROPERTY(QString activeLevel READ activeLevel NOTIFY histogramFilterChanged)
     Q_PROPERTY(bool levelServerSide READ levelServerSide NOTIFY histogramFilterChanged)
     // Fields, patterns
@@ -103,7 +106,8 @@ class Session : public QObject {
     // Messages seen once are not listed as patterns, only counted.
     Q_PROPERTY(int hiddenSinglePatterns READ hiddenSinglePatterns NOTIFY patternsChanged)
     Q_PROPERTY(QString patternSort READ patternSort WRITE setPatternSort NOTIFY patternsChanged)
-    Q_PROPERTY(bool showSinglePatterns READ showSinglePatterns WRITE setShowSinglePatterns NOTIFY patternsChanged)   // one-off messages listed too
+    Q_PROPERTY(bool showSinglePatterns READ showSinglePatterns WRITE setShowSinglePatterns NOTIFY
+                   patternsChanged)   // one-off messages listed too
     // Selection
     Q_PROPERTY(int selectedRow READ selectedRow NOTIFY selectionChanged)
     Q_PROPERTY(lv::EntryDetails selectedEntry READ selectedEntry NOTIFY selectionChanged)
@@ -142,7 +146,7 @@ public:
 
     // Search
     void setSearchText(const QString& text);
-    Q_INVOKABLE void search();                       // new search with the current state
+    Q_INVOKABLE void search();   // new search with the current state
     Q_INVOKABLE void toggleFilter(const QString& field, const QString& value, bool exclude = false);
     Q_INVOKABLE void removeChip(int index);
     Q_INVOKABLE void clearSearch();
@@ -161,7 +165,7 @@ public:
     Q_INVOKABLE void loadMore();
     Q_INVOKABLE void stopLoading();
     Q_INVOKABLE void retry();
-    Q_INVOKABLE void narrowRange();                  // error action: back to "last 1 hour"
+    Q_INVOKABLE void narrowRange();   // error action: back to "last 1 hour"
     void setAutoRefreshSeconds(int seconds);
 
     // Histogram filter (client-side narrowing; level can be promoted by loadMore)
@@ -197,14 +201,14 @@ public:
 
     // Saved queries
     // A default name for saving the current search ("app · search").
-    Q_INVOKABLE QString suggestedQueryName() const;   // never a name already saved
+    Q_INVOKABLE QString suggestedQueryName() const;                 // never a name already saved
     Q_INVOKABLE QString historySource(const QString& text) const;   // the app a recent search ran on
     Q_INVOKABLE void saveCurrentQuery(const QString& name);
     Q_INVOKABLE void runSavedQuery(const QString& id);
     Q_INVOKABLE void renameSavedQuery(const QString& id, const QString& name);
     Q_INVOKABLE void removeSavedQuery(const QString& id);
-    Q_INVOKABLE void restoreSavedQuery();                       // undo the last removal
-    Q_INVOKABLE void replaceSavedQuery(const QString& id);      // with the current search
+    Q_INVOKABLE void restoreSavedQuery();                    // undo the last removal
+    Q_INVOKABLE void replaceSavedQuery(const QString& id);   // with the current search
     Q_INVOKABLE void moveSavedQueryUp(const QString& id);
     Q_INVOKABLE QString savedQueryIdByName(const QString& name) const;   // "" when none
     Q_INVOKABLE QString savedQueryLink(const QString& id) const;
@@ -278,7 +282,10 @@ public:
     QString timeZoneLabel() const;
     QVariantMap levelTotals() const { return m_levelTotals; }
     bool histogramFilterActive() const { return m_store.filter().isActive(); }
-    bool histogramRangeOrPatternFilter() const { return m_store.filter().toMs > 0 || !m_store.filter().messageTemplate.isEmpty(); }
+    bool histogramRangeOrPatternFilter() const
+    {
+        return m_store.filter().toMs > 0 || !m_store.filter().messageTemplate.isEmpty();
+    }
     QString histogramFilterLabel() const { return m_histogramFilterLabel; }
     qint64 histogramFilterFromMs() const { return m_store.filter().toMs > 0 ? m_store.filter().fromMs : 0; }
     QString activeLevel() const { return levelName(m_activeLevel); }
@@ -347,7 +354,7 @@ private:
     void markPatternsStale();
     void clearError();
     void rememberSource();
-    void refreshDerived();          // histogram, facets, patterns after the store changed
+    void refreshDerived();   // histogram, facets, patterns after the store changed
     void refreshHistogram();
     void refreshFacets();
     void refreshPatterns();
@@ -414,7 +421,7 @@ private:
     QString m_appliedSearch;
     QString m_loadedSearchKey;   // what the store holds: a repeat of it is a refresh
     QString m_searchError;
-    SavedQuery m_removedQuery;        // for restoreSavedQuery()
+    SavedQuery m_removedQuery;   // for restoreSavedQuery()
     int m_removedQueryIndex = -1;
     qint64 m_pendingAnchorMs = 0;
 
@@ -433,4 +440,4 @@ private:
     DeviceBridge* m_device;
 };
 
-} // namespace lv
+}   // namespace lv

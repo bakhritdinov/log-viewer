@@ -14,7 +14,8 @@ namespace {
 QPointer<Language> g_instance;
 const QString kSettingsKey = QStringLiteral("ui/language");
 
-struct Spec {
+struct Spec
+{
     const char* code;
     const char* nativeName;   // shown in its own language, never translated
     const char* englishName;
@@ -31,7 +32,7 @@ const QList<Spec>& specs()
     return list;
 }
 
-} // namespace
+}   // namespace
 
 Language::Language(KeyValueStore& settings, QObject* parent) : QObject(parent), m_settings(settings) {}
 
@@ -69,17 +70,17 @@ QVariantList Language::languages() const
         QString period = loaded ? translator.translate("Presenters", "Last %n hour(s)", nullptr, 1) : QString();
         if (period.isEmpty()) period = QStringLiteral("Last 1 hour");
         period.replace(QStringLiteral("%n"), s.locale.toString(1));
-        const QString sample = QStringLiteral("%1 · %2").arg(period, s.locale.toString(QDate::currentDate(), QStringLiteral("d MMM")));
-        out << QVariantMap{ { "code", QString::fromLatin1(s.code) }, { "name", QString::fromUtf8(s.nativeName) },
-                            { "englishName", QString::fromLatin1(s.englishName) }, { "sample", sample } };
+        const QString sample =
+            QStringLiteral("%1 · %2").arg(period, s.locale.toString(QDate::currentDate(), QStringLiteral("d MMM")));
+        out << QVariantMap{ { "code", QString::fromLatin1(s.code) },
+                            { "name", QString::fromUtf8(s.nativeName) },
+                            { "englishName", QString::fromLatin1(s.englishName) },
+                            { "sample", sample } };
     }
     return out;
 }
 
-void Language::apply()
-{
-    setCode(m_settings.value(kSettingsKey, QString::fromLatin1(kDefaultCode)).toString());
-}
+void Language::apply() { setCode(m_settings.value(kSettingsKey, QString::fromLatin1(kDefaultCode)).toString()); }
 
 bool Language::install(const QString& code)
 {
@@ -108,4 +109,4 @@ void Language::setCode(const QString& requested)
     if (changed) emit codeChanged();
 }
 
-} // namespace lv
+}   // namespace lv

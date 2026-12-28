@@ -5,7 +5,8 @@
 namespace lv {
 
 LiveSession::LiveSession(Session& session, QObject* parent)
-    : QObject(parent), m_session(session),
+    : QObject(parent),
+      m_session(session),
       m_tail(std::make_unique<LiveTail>(session.services().http(), session.services().parser(),
                                         session.services().classifyOptions(), session.services().clock())),
       m_logs(new LogListModel(&m_buffer.store(), this))
@@ -81,4 +82,4 @@ void LiveSession::onEntries(const LogEntries& entries)
     emit bufferChanged();
 }
 
-} // namespace lv
+}   // namespace lv

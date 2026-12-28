@@ -15,7 +15,8 @@ class Session;
 
 // Temporary view around one entry: its neighbours (context) or the entries of
 // its trace. Has its own store and loader so the main search stays intact.
-class FocusSession : public QObject {
+class FocusSession : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Provided by Session")
@@ -77,7 +78,7 @@ private:
     LogEntry m_anchor;
     int m_anchorRow = -1;
     ErrorInfo m_error;
-    TimeRange m_range;      // window of the current focus (for openAsSearch)
+    TimeRange m_range;   // window of the current focus (for openAsSearch)
 };
 
-} // namespace lv
+}   // namespace lv

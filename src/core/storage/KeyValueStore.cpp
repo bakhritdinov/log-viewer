@@ -18,24 +18,12 @@ QVariant QSettingsStore::value(const QString& key, const QVariant& fallback) con
     return m_settings->value(key, fallback);
 }
 
-void QSettingsStore::setValue(const QString& key, const QVariant& value)
-{
-    m_settings->setValue(key, value);
-}
+void QSettingsStore::setValue(const QString& key, const QVariant& value) { m_settings->setValue(key, value); }
 
-void QSettingsStore::remove(const QString& key)
-{
-    m_settings->remove(key);
-}
+void QSettingsStore::remove(const QString& key) { m_settings->remove(key); }
 
-bool QSettingsStore::contains(const QString& key) const
-{
-    return m_settings->contains(key);
-}
+bool QSettingsStore::contains(const QString& key) const { return m_settings->contains(key); }
 
-QStringList QSettingsStore::allKeys() const
-{
-    return m_settings->allKeys();
-}
+QStringList QSettingsStore::allKeys() const { return m_settings->allKeys(); }
 
-} // namespace lv
+}   // namespace lv

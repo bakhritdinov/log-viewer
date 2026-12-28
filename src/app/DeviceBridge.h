@@ -9,7 +9,8 @@ namespace lv {
 // What the device offers beyond Qt (Session.device): the system "Send…" sheet
 // and saving / opening a file the user picks. The platform plugs these in
 // (the browser page through WebShell); without them the UI keeps to copying.
-class DeviceBridge : public QObject {
+class DeviceBridge : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Use Session.device")
@@ -19,7 +20,7 @@ class DeviceBridge : public QObject {
 public:
     using ShareHandler = std::function<void(const QString& title, const QString& url)>;
     using SaveHandler = std::function<void(const QString& fileName, const QString& content)>;
-    using OpenHandler = std::function<void()>;      // answers with fileOpened()
+    using OpenHandler = std::function<void()>;   // answers with fileOpened()
 
     explicit DeviceBridge(QObject* parent = nullptr) : QObject(parent) {}
 
@@ -46,4 +47,4 @@ private:
     OpenHandler m_open;
 };
 
-} // namespace lv
+}   // namespace lv

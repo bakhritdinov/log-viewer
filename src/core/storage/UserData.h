@@ -11,7 +11,8 @@
 namespace lv {
 
 // A named search the user can re-run in one click.
-struct SavedQuery {
+struct SavedQuery
+{
     QString id;
     QString name;
     QString environmentId;
@@ -24,12 +25,13 @@ struct SavedQuery {
     bool operator==(const SavedQuery& other) const = default;
 };
 
-class SavedQueriesStore {
+class SavedQueriesStore
+{
 public:
     explicit SavedQueriesStore(KeyValueStore& store);
 
     QList<SavedQuery> all() const { return m_list; }
-    SavedQuery add(SavedQuery query);         // assigns id/createdAt when missing
+    SavedQuery add(SavedQuery query);   // assigns id/createdAt when missing
     bool rename(const QString& id, const QString& name);
     // Replaces the stored query with the same id (name, place and creation time kept).
     bool update(const SavedQuery& query);
@@ -51,7 +53,8 @@ private:
 
 // Recent search texts, most recent first, without duplicates, capped; each
 // remembers the source (app) it was run against.
-class SearchHistory {
+class SearchHistory
+{
 public:
     static constexpr int kCapacity = 50;
     explicit SearchHistory(KeyValueStore& store) : m_store(store) {}
@@ -66,12 +69,14 @@ private:
 };
 
 // Last namespace/app per environment and the last time range, restored on start.
-struct Selection {
+struct Selection
+{
     QString namespaceName;
     QString app;
 };
 
-class SelectionMemory {
+class SelectionMemory
+{
 public:
     explicit SelectionMemory(KeyValueStore& store) : m_store(store) {}
 
@@ -88,4 +93,4 @@ private:
 QString encodeTimeRange(const TimeRange& range);
 TimeRange decodeTimeRange(const QString& text);
 
-} // namespace lv
+}   // namespace lv

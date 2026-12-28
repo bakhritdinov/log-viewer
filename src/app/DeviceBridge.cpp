@@ -30,4 +30,4 @@ void DeviceBridge::openFile()
     if (m_open) m_open();
 }
 
-} // namespace lv
+}   // namespace lv

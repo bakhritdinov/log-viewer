@@ -10,7 +10,8 @@
 namespace lv {
 
 // Everything the details pane / screen shows about one entry.
-class EntryDetails {
+class EntryDetails
+{
     Q_GADGET
     QML_VALUE_TYPE(entryDetails)
     Q_PROPERTY(bool valid MEMBER valid)
@@ -27,17 +28,17 @@ class EntryDetails {
 public:
     bool valid = false;
     qint64 timeMs = 0;
-    QString dateTimeText;     // local "yyyy-MM-dd HH:mm:ss.zzz"
+    QString dateTimeText;   // local "yyyy-MM-dd HH:mm:ss.zzz"
     QString level;
     QString message;
-    bool isJson = false;      // the message is a JSON object/array
-    QString prettyMessage;    // indented JSON, or the message as is
-    QString rawJson;          // the whole entry (time, message, fields) as JSON
-    QVariantList fields;      // [{key, value}], sorted by key, message/time columns excluded
+    bool isJson = false;     // the message is a JSON object/array
+    QString prettyMessage;   // indented JSON, or the message as is
+    QString rawJson;         // the whole entry (time, message, fields) as JSON
+    QVariantList fields;     // [{key, value}], sorted by key, message/time columns excluded
     QString traceId;
 
     bool operator==(const EntryDetails& other) const = default;
     static EntryDetails from(const LogEntry& entry);
 };
 
-} // namespace lv
+}   // namespace lv

@@ -19,7 +19,7 @@ QString colorFor(const QString& name, int index)
     return environmentColors().at((index + 1) % environmentColors().size());
 }
 
-} // namespace
+}   // namespace
 
 LegacyMigration planLegacyMigration(const KeyValueStore& store)
 {
@@ -49,9 +49,9 @@ LegacyMigration planLegacyMigration(const KeyValueStore& store)
         e.user = store.value(name + "/user").toString();
         const QString pass = store.value(name + "/pass").toString();
         const QString token = store.value(name + "/token").toString();
-        e.auth = !token.isEmpty() ? Environment::Auth::Token
+        e.auth = !token.isEmpty()                       ? Environment::Auth::Token
                : (!e.user.isEmpty() || !pass.isEmpty()) ? Environment::Auth::Basic
-               : Environment::Auth::None;
+                                                        : Environment::Auth::None;
         if (!pass.isEmpty()) m.secrets.insert(e.passwordKey(), pass);
         if (!token.isEmpty()) m.secrets.insert(e.tokenKey(), token);
 
@@ -75,7 +75,8 @@ LegacyMigration planLegacyMigration(const KeyValueStore& store)
     }
     // The theme chosen in 2.x.
     if (store.contains(QStringLiteral("theme/dark")) && !store.contains(QStringLiteral("prefs/theme")))
-        m.settings.append({ QStringLiteral("prefs/theme"), store.value(QStringLiteral("theme/dark")).toBool() ? "dark" : "light" });
+        m.settings.append(
+            { QStringLiteral("prefs/theme"), store.value(QStringLiteral("theme/dark")).toBool() ? "dark" : "light" });
 
     // Ecotone is gone: drop its settings, including its plaintext DB password.
     for (const QString& k : keys) {
@@ -98,4 +99,4 @@ LegacyMigration planLegacyMigration(const KeyValueStore& store)
     return m;
 }
 
-} // namespace lv
+}   // namespace lv

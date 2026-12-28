@@ -11,7 +11,8 @@ namespace lv {
 // Finds which labels identify namespace and app, and every (namespace, app)
 // pair over the last 24h. Phase 1 samples streams to learn the label names;
 // phase 2 enumerates all pairs. A failing phase 2 falls back to phase 1 pairs.
-class LabelDiscovery : public QObject {
+class LabelDiscovery : public QObject
+{
     Q_OBJECT
 public:
     LabelDiscovery(HttpClient& http, ClassifyOptions options = {}, QObject* parent = nullptr);
@@ -44,4 +45,4 @@ private:
     QPointer<HttpCall> m_call;
 };
 
-} // namespace lv
+}   // namespace lv

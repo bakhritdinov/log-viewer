@@ -82,8 +82,7 @@ QString TimeRange::key() const
 TimeRange::Window TimeRange::resolve(const QDateTime& now) const
 {
     switch (m_kind) {
-        case Kind::Relative:
-            return { now.addSecs(-m_seconds), now };
+        case Kind::Relative: return { now.addSecs(-m_seconds), now };
         case Kind::Today: {
             const QDateTime local = now.toLocalTime();
             return { QDateTime(local.date(), QTime(0, 0)), now };
@@ -92,10 +91,9 @@ TimeRange::Window TimeRange::resolve(const QDateTime& now) const
             const QDate today = now.toLocalTime().date();
             return { QDateTime(today.addDays(-1), QTime(0, 0)), QDateTime(today, QTime(0, 0)) };
         }
-        case Kind::Absolute:
-            return { m_from, m_to };
+        case Kind::Absolute: return { m_from, m_to };
     }
     return { now.addSecs(-3600), now };
 }
 
-} // namespace lv
+}   // namespace lv

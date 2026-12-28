@@ -17,7 +17,8 @@ class Session;
 // Form state of one environment in Settings: edit, test the connection with
 // the values as typed, save (secrets to the secret store) or remove.
 // Created from QML (`EnvironmentEditor { }`); works on Session::instance().
-class EnvironmentEditor : public QObject {
+class EnvironmentEditor : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QString environmentId READ environmentId NOTIFY loaded)
@@ -30,7 +31,7 @@ class EnvironmentEditor : public QObject {
     Q_PROPERTY(QString user MEMBER m_user NOTIFY formChanged)
     Q_PROPERTY(QString password MEMBER m_password NOTIFY formChanged)
     Q_PROPERTY(QString token MEMBER m_token NOTIFY formChanged)
-    Q_PROPERTY(QString nsLabel MEMBER m_nsLabel NOTIFY formChanged)     // empty: automatic
+    Q_PROPERTY(QString nsLabel MEMBER m_nsLabel NOTIFY formChanged)   // empty: automatic
     Q_PROPERTY(QString appLabel MEMBER m_appLabel NOTIFY formChanged)
     Q_PROPERTY(QStringList colors READ colors CONSTANT)
     Q_PROPERTY(QString validationError READ validationError NOTIFY formChanged)
@@ -90,7 +91,7 @@ signals:
 private:
     Environment toEnvironment() const;
     QString formSnapshot() const;
-    QString m_snapshot;               // the form as last loaded or saved
+    QString m_snapshot;   // the form as last loaded or saved
     int m_testStep = 0;
     int m_testServerMs = 0;
     void setTest(TestState state, const QString& message, const ErrorInfo& error = {});
@@ -116,4 +117,4 @@ private:
     ErrorInfo m_testError;
 };
 
-} // namespace lv
+}   // namespace lv

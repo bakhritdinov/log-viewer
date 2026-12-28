@@ -34,7 +34,7 @@ std::optional<SharedView> fromQuery(const QUrlQuery& q)
     return v;
 }
 
-} // namespace
+}   // namespace
 
 QString encodeSharedViewQuery(const SharedView& view)
 {
@@ -89,4 +89,4 @@ std::optional<SharedView> parseShareUrl(const QUrl& url)
     return std::nullopt;
 }
 
-} // namespace lv
+}   // namespace lv

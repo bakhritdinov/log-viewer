@@ -1,0 +1,55 @@
+# The project's C++ style (close to Qt's own): 4 spaces, the function brace
+# on its own line, short one-line ifs kept. Run: cmake --build build --target format
+BasedOnStyle: WebKit
+Standard: c++20
+ColumnLimit: 120
+IndentWidth: 4
+AccessModifierOffset: -4
+NamespaceIndentation: None
+FixNamespaceComments: true
+PointerAlignment: Left
+ReferenceAlignment: Left
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: true
+  AfterStruct: true
+  AfterEnum: false
+  AfterUnion: true
+  AfterFunction: true
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+  BeforeCatch: false
+  BeforeLambdaBody: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: All
+AllowShortLambdasOnASingleLine: All
+AllowShortBlocksOnASingleLine: Empty
+AllowShortEnumsOnASingleLine: true
+AllowShortCaseLabelsOnASingleLine: true
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: NextLine
+ConstructorInitializerIndentWidth: 4
+AlignAfterOpenBracket: Align
+AlignOperands: AlignAfterOperator
+BreakBeforeBinaryOperators: NonAssignment
+Cpp11BracedListStyle: false
+SpaceBeforeCpp11BracedList: false
+InsertBraces: false
+IndentCaseLabels: true
+SpacesBeforeTrailingComments: 3
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 0
+SpaceInEmptyBlock: false
+BreakStringLiterals: false
+IncludeBlocks: Preserve
+SortIncludes: CaseSensitive
+QualifierAlignment: Leave
+# Qt macros that read like statements.
+StatementMacros: [Q_OBJECT, Q_GADGET, QML_ELEMENT, QML_SINGLETON, QML_UNCREATABLE, QML_VALUE_TYPE, QML_NAMED_ELEMENT, Q_UNUSED]
+MacroBlockBegin: ''
+ForEachMacros: [foreach, Q_FOREACH]

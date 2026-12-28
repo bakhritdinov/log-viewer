@@ -12,12 +12,13 @@ namespace lv {
 
 // A named Grafana connection (DEV, PROD, …). Secrets are not part of it: they
 // live in the SecretStore under passwordKey() / tokenKey().
-struct Environment {
+struct Environment
+{
     enum class Auth { None, Basic, Token };
 
-    QString id;          // stable, generated
-    QString name;        // shown to the user, also used in share links
-    QString color;       // label colour, "#rrggbb"
+    QString id;      // stable, generated
+    QString name;    // shown to the user, also used in share links
+    QString color;   // label colour, "#rrggbb"
     QUrl url;
     QString datasourceUid;
     QString user;
@@ -39,7 +40,8 @@ const QStringList& environmentColors();
 
 // Persisted list of environments plus the active one. Never empty: an empty
 // store yields unconfigured DEV and PROD.
-class EnvironmentsStore {
+class EnvironmentsStore
+{
 public:
     explicit EnvironmentsStore(KeyValueStore& store);
 
@@ -67,4 +69,4 @@ private:
     QString m_currentId;
 };
 
-} // namespace lv
+}   // namespace lv

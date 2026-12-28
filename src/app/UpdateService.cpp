@@ -16,17 +16,14 @@
 
 namespace lv {
 
-UpdateService::UpdateService(QObject *parent)
-    : QObject(parent)
+UpdateService::UpdateService(QObject* parent) : QObject(parent)
 {
     // Restore the last-known release from disk so the banner appears immediately
     // on startup, before the network check finishes (or even if we're offline).
     loadCachedRelease();
 }
 
-QString UpdateService::currentVersion() const {
-    return QStringLiteral(APP_VERSION);
-}
+QString UpdateService::currentVersion() const { return QStringLiteral(APP_VERSION); }
 
 void UpdateService::setAutoCheck(bool on)
 {
@@ -41,7 +38,8 @@ QString UpdateService::lastCheckText() const
     return ms > 0 ? QLocale().toString(QDateTime::fromMSecsSinceEpoch(ms), QLocale::ShortFormat) : QString();
 }
 
-bool UpdateService::canInstallInPlace() const {
+bool UpdateService::canInstallInPlace() const
+{
 #if defined(Q_OS_LINUX)
     // On Linux we can only auto-replace when the running binary is itself an AppImage.
     // For .deb/PPA installs we fall back to opening the release page.
@@ -51,20 +49,22 @@ bool UpdateService::canInstallInPlace() const {
 #endif
 }
 
-QString UpdateService::stateString() const {
+QString UpdateService::stateString() const
+{
     switch (m_state) {
-        case Idle:            return "idle";
-        case Checking:        return "checking";
-        case UpToDate:        return "uptodate";
+        case Idle: return "idle";
+        case Checking: return "checking";
+        case UpToDate: return "uptodate";
         case UpdateAvailable: return "available";
-        case Downloading:     return "downloading";
-        case ReadyToInstall:  return "ready";
-        case Failed:          return "failed";
+        case Downloading: return "downloading";
+        case ReadyToInstall: return "ready";
+        case Failed: return "failed";
     }
     return "idle";
 }
 
-void UpdateService::setState(State s, const QString& error) {
+void UpdateService::setState(State s, const QString& error)
+{
     if (m_state == s && error == m_error) return;
     m_state = s;
     m_error = error;
@@ -72,14 +72,15 @@ void UpdateService::setState(State s, const QString& error) {
 }
 
 void UpdateService::checkForUpdates() { runCheck(false); }
-void UpdateService::forceCheck()       { runCheck(true);  }
+void UpdateService::forceCheck() { runCheck(true); }
 
-void UpdateService::runCheck(bool force) {
+void UpdateService::runCheck(bool force)
+{
     if (m_state == Checking || m_state == Downloading) return;
 
     if (!force) {
         const qint64 lastMs = m_settings.value("update/lastCheckMs").toLongLong();
-        const qint64 nowMs  = QDateTime::currentMSecsSinceEpoch();
+        const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
         if (lastMs > 0 && (nowMs - lastMs) < kMinAutoCheckMs) {
             // Throttled — leave whatever state the cached banner already set.
             return;
@@ -88,11 +89,9 @@ void UpdateService::runCheck(bool force) {
 
     setState(Checking);
 
-    QUrl url(QStringLiteral("https://api.github.com/repos/%1/releases/latest")
-                 .arg(QStringLiteral(GITHUB_REPO)));
+    QUrl url(QStringLiteral("https://api.github.com/repos/%1/releases/latest").arg(QStringLiteral(GITHUB_REPO)));
     QNetworkRequest req(url);
-    req.setHeader(QNetworkRequest::UserAgentHeader,
-                  QByteArray("LogViewer/") + APP_VERSION);
+    req.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("LogViewer/") + APP_VERSION);
     req.setRawHeader("Accept", "application/vnd.github+json");
 
     // Conditional request — GitHub returns 304 Not Modified for unchanged
@@ -104,11 +103,11 @@ void UpdateService::runCheck(bool force) {
 
     if (m_currentReply) m_currentReply->abort();
     m_currentReply = m_nam.get(req);
-    connect(m_currentReply, &QNetworkReply::finished,
-            this, &UpdateService::onCheckFinished);
+    connect(m_currentReply, &QNetworkReply::finished, this, &UpdateService::onCheckFinished);
 }
 
-void UpdateService::onCheckFinished() {
+void UpdateService::onCheckFinished()
+{
     if (!m_currentReply) return;
     QNetworkReply* reply = m_currentReply;
     m_currentReply = nullptr;
@@ -146,8 +145,8 @@ void UpdateService::onCheckFinished() {
     }
 
     m_latestVersion = tag;
-    m_releaseNotes  = release.value("body").toString();
-    m_releaseUrl    = release.value("html_url").toString();
+    m_releaseNotes = release.value("body").toString();
+    m_releaseUrl = release.value("html_url").toString();
 
     if (compareVersions(currentVersion(), tag) >= 0) {
         // We've caught up — drop the stale cache so we don't restore a banner
@@ -165,7 +164,8 @@ void UpdateService::onCheckFinished() {
     setState(UpdateAvailable);
 }
 
-void UpdateService::loadCachedRelease() {
+void UpdateService::loadCachedRelease()
+{
     const QString cachedVersion = m_settings.value("update/latestVersion").toString();
     if (cachedVersion.isEmpty()) return;
 
@@ -176,24 +176,26 @@ void UpdateService::loadCachedRelease() {
     }
 
     m_latestVersion = cachedVersion;
-    m_releaseNotes  = m_settings.value("update/releaseNotes").toString();
-    m_releaseUrl    = m_settings.value("update/releaseUrl").toString();
-    m_assetName     = m_settings.value("update/assetName").toString();
-    m_assetUrl      = m_settings.value("update/assetUrl").toString();
+    m_releaseNotes = m_settings.value("update/releaseNotes").toString();
+    m_releaseUrl = m_settings.value("update/releaseUrl").toString();
+    m_assetName = m_settings.value("update/assetName").toString();
+    m_assetUrl = m_settings.value("update/assetUrl").toString();
     emit metadataChanged();
     setState(UpdateAvailable);
 }
 
-void UpdateService::saveCachedRelease(const QByteArray& etag) {
+void UpdateService::saveCachedRelease(const QByteArray& etag)
+{
     if (!etag.isEmpty()) m_settings.setValue("update/etag", QString::fromUtf8(etag));
     m_settings.setValue("update/latestVersion", m_latestVersion);
-    m_settings.setValue("update/releaseNotes",  m_releaseNotes);
-    m_settings.setValue("update/releaseUrl",    m_releaseUrl);
-    m_settings.setValue("update/assetName",     m_assetName);
-    m_settings.setValue("update/assetUrl",      m_assetUrl);
+    m_settings.setValue("update/releaseNotes", m_releaseNotes);
+    m_settings.setValue("update/releaseUrl", m_releaseUrl);
+    m_settings.setValue("update/assetName", m_assetName);
+    m_settings.setValue("update/assetUrl", m_assetUrl);
 }
 
-void UpdateService::clearCachedRelease() {
+void UpdateService::clearCachedRelease()
+{
     m_settings.remove("update/etag");
     m_settings.remove("update/latestVersion");
     m_settings.remove("update/releaseNotes");
@@ -202,8 +204,8 @@ void UpdateService::clearCachedRelease() {
     m_settings.remove("update/assetUrl");
 }
 
-void UpdateService::pickAssetForPlatform(const QJsonArray& assets,
-                                         QString& outName, QString& outUrl) const {
+void UpdateService::pickAssetForPlatform(const QJsonArray& assets, QString& outName, QString& outUrl) const
+{
     outName.clear();
     outUrl.clear();
 
@@ -213,7 +215,7 @@ void UpdateService::pickAssetForPlatform(const QJsonArray& assets,
             const QString name = o.value("name").toString();
             if (name.endsWith(suffix, Qt::CaseInsensitive)) {
                 outName = name;
-                outUrl  = o.value("browser_download_url").toString();
+                outUrl = o.value("browser_download_url").toString();
                 return true;
             }
         }
@@ -232,7 +234,8 @@ void UpdateService::pickAssetForPlatform(const QJsonArray& assets,
 #endif
 }
 
-void UpdateService::downloadUpdate() {
+void UpdateService::downloadUpdate()
+{
     if (m_state != UpdateAvailable && m_state != Failed) return;
     if (m_assetUrl.isEmpty()) {
         openReleasePage();
@@ -249,27 +252,25 @@ void UpdateService::downloadUpdate() {
     m_downloadedFile = QDir(downloadsDir).absoluteFilePath(m_assetName);
 
     QNetworkRequest req((QUrl(m_assetUrl)));
-    req.setHeader(QNetworkRequest::UserAgentHeader,
-                  QByteArray("LogViewer/") + APP_VERSION);
+    req.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("LogViewer/") + APP_VERSION);
     // GitHub asset download redirects through codeload.github.com / s3 — follow them.
-    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
-                     QNetworkRequest::NoLessSafeRedirectPolicy);
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
 
     if (m_currentReply) m_currentReply->abort();
     m_currentReply = m_nam.get(req);
-    connect(m_currentReply, &QNetworkReply::downloadProgress,
-            this, &UpdateService::onDownloadProgress);
-    connect(m_currentReply, &QNetworkReply::finished,
-            this, &UpdateService::onDownloadFinished);
+    connect(m_currentReply, &QNetworkReply::downloadProgress, this, &UpdateService::onDownloadProgress);
+    connect(m_currentReply, &QNetworkReply::finished, this, &UpdateService::onDownloadFinished);
 }
 
-void UpdateService::onDownloadProgress(qint64 received, qint64 total) {
+void UpdateService::onDownloadProgress(qint64 received, qint64 total)
+{
     m_downloaded = received;
     m_total = total;
     emit downloadProgressChanged();
 }
 
-void UpdateService::onDownloadFinished() {
+void UpdateService::onDownloadFinished()
+{
     if (!m_currentReply) return;
     QNetworkReply* reply = m_currentReply;
     m_currentReply = nullptr;
@@ -277,8 +278,10 @@ void UpdateService::onDownloadFinished() {
     const bool aborted = (reply->error() == QNetworkReply::OperationCanceledError);
     if (reply->error() != QNetworkReply::NoError) {
         reply->deleteLater();
-        if (!aborted) setState(Failed, reply->errorString());
-        else          setState(UpdateAvailable);
+        if (!aborted)
+            setState(Failed, reply->errorString());
+        else
+            setState(UpdateAvailable);
         return;
     }
 
@@ -295,7 +298,8 @@ void UpdateService::onDownloadFinished() {
     setState(ReadyToInstall);
 }
 
-void UpdateService::cancel() {
+void UpdateService::cancel()
+{
     if (m_currentReply) {
         m_currentReply->abort();
         // onDownloadFinished / onCheckFinished will run and reset state.
@@ -304,13 +308,15 @@ void UpdateService::cancel() {
     }
 }
 
-void UpdateService::openReleasePage() {
+void UpdateService::openReleasePage()
+{
     if (!m_releaseUrl.isEmpty()) {
         QDesktopServices::openUrl(QUrl(m_releaseUrl));
     }
 }
 
-void UpdateService::installAndRestart() {
+void UpdateService::installAndRestart()
+{
     if (m_state != ReadyToInstall) return;
 
 #if defined(Q_OS_MACOS)
@@ -333,26 +339,25 @@ void UpdateService::installAndRestart() {
     const QString backup = currentAppImage + ".bak";
     QFile::remove(backup);
     if (!QFile::rename(currentAppImage, backup)) {
-        setState(Failed, QStringLiteral("Cannot rename current AppImage. Check permissions on %1")
-                             .arg(currentAppImage));
+        setState(Failed,
+                 QStringLiteral("Cannot rename current AppImage. Check permissions on %1").arg(currentAppImage));
         return;
     }
     if (!QFile::rename(m_downloadedFile, currentAppImage)) {
-        QFile::rename(backup, currentAppImage); // restore
+        QFile::rename(backup, currentAppImage);   // restore
         setState(Failed, QStringLiteral("Cannot move downloaded AppImage into place."));
         return;
     }
     QFile newFile(currentAppImage);
-    newFile.setPermissions(newFile.permissions()
-                           | QFileDevice::ExeOwner
-                           | QFileDevice::ExeGroup
+    newFile.setPermissions(newFile.permissions() | QFileDevice::ExeOwner | QFileDevice::ExeGroup
                            | QFileDevice::ExeOther);
     QProcess::startDetached(currentAppImage, {});
     QCoreApplication::quit();
 #endif
 }
 
-int UpdateService::compareVersions(const QString& a, const QString& b) {
+int UpdateService::compareVersions(const QString& a, const QString& b)
+{
     auto parts = [](const QString& v) {
         QList<int> r;
         const auto chunks = v.split('.');
@@ -369,4 +374,4 @@ int UpdateService::compareVersions(const QString& a, const QString& b) {
     return 0;
 }
 
-} // namespace lv
+}   // namespace lv

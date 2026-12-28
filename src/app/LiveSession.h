@@ -16,7 +16,8 @@ class Session;
 // Live tail of the current source and search: new entries on top, a pause
 // while the user reads (new lines keep arriving and are counted), a capped
 // buffer and an approximate rate.
-class LiveSession : public QObject {
+class LiveSession : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Provided by Session")
@@ -41,7 +42,11 @@ public:
     Q_INVOKABLE void resume() { setPaused(false); }
     // Tests use a short interval.
     // Fixed interval instead of the preference (tests use a short one); 0 = preference.
-    void setIntervalMs(int ms) { m_intervalOverrideMs = ms; m_tail->setIntervalMs(ms); }
+    void setIntervalMs(int ms)
+    {
+        m_intervalOverrideMs = ms;
+        m_tail->setIntervalMs(ms);
+    }
 
     bool isRunning() const { return m_tail->isRunning(); }
     bool isPaused() const { return m_buffer.isPaused(); }
@@ -72,4 +77,4 @@ private:
     double m_rate = 0;
 };
 
-} // namespace lv
+}   // namespace lv

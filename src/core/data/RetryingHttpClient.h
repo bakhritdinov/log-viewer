@@ -13,7 +13,8 @@ namespace lv {
 // connection often comes back within a second or two, and the user pressed
 // Retry for nothing. Answers with an HTTP status, timeouts (the query is too
 // heavy), TLS problems and cancels are passed on at once.
-class RetryingHttpClient : public HttpClient {
+class RetryingHttpClient : public HttpClient
+{
 public:
     // Waits before each new attempt; its size is the number of retries.
     explicit RetryingHttpClient(HttpClient& inner, QList<int> delaysMs = { 1000, 3000 });
@@ -27,4 +28,4 @@ private:
     QList<int> m_delaysMs;
 };
 
-} // namespace lv
+}   // namespace lv

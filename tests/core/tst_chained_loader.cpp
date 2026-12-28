@@ -28,7 +28,8 @@ QString exprOf(const HttpRequest& r)
     return jsonBody(r).value("queries").toArray().first().toObject().value("expr").toString();
 }
 
-struct Fixture {
+struct Fixture
+{
     FakeHttpClient http;
     std::unique_ptr<ParseExecutor> parser = makeInlineParseExecutor();
     LogStore store;
@@ -37,9 +38,10 @@ struct Fixture {
     QSignalSpy failed{ &loader, &ChainedLoader::failed };
 };
 
-} // namespace
+}   // namespace
 
-class TestChainedLoader : public QObject {
+class TestChainedLoader : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -57,8 +59,10 @@ private slots:
         QCOMPARE(f.store.size(), 3);
         QCOMPARE(f.http.requests.size(), 1);
         const HttpRequest& r = f.http.requests.first();
-        QCOMPARE(exprOf(r), QStringLiteral(
-            "{_namespace=\"ns\", _appName=\"app\"} _time:[2026-10-15T11:00:00.000Z, 2026-10-15T12:00:00.000Z] ~\"(?i)timeout\""));
+        QCOMPARE(
+            exprOf(r),
+            QStringLiteral(
+                "{_namespace=\"ns\", _appName=\"app\"} _time:[2026-10-15T11:00:00.000Z, 2026-10-15T12:00:00.000Z] ~\"(?i)timeout\""));
         QCOMPARE(jsonBody(r).value("from").toString(), QString::number(kNowMs - 3600000));
         QCOMPARE(jsonBody(r).value("to").toString(), QString::number(kNowMs));
     }
@@ -66,8 +70,8 @@ private slots:
     void walksBackFromOldestOfEachBatch()
     {
         Fixture f;
-        f.http.script(ok(logsBody(kNowMs, kBatchLimit, 10, "a")));            // oldest: now - 9990 ms
-        f.http.script(ok(logsBody(kNowMs - 9990, kBatchLimit, 10, "b")));     // overlaps one ms, new texts
+        f.http.script(ok(logsBody(kNowMs, kBatchLimit, 10, "a")));          // oldest: now - 9990 ms
+        f.http.script(ok(logsBody(kNowMs - 9990, kBatchLimit, 10, "b")));   // overlaps one ms, new texts
         f.http.script(ok(logsBody(kNowMs - 20000, 10, 10, "c")));
         f.loader.start(spec(), TimeRange::fromKey(u"1h"));
         QVERIFY(f.finished.wait(2000));
@@ -163,7 +167,7 @@ private slots:
     void restartDropsStaleResponse()
     {
         Fixture f;
-        f.http.script(std::nullopt);                          // first load hangs
+        f.http.script(std::nullopt);   // first load hangs
         f.http.script(ok(logsBody(kNowMs, 2, 10, "new")));
         f.loader.start(spec(), TimeRange::fromKey(u"1h"));
         f.loader.start(spec(), TimeRange::fromKey(u"15m"));
@@ -193,16 +197,16 @@ private slots:
     void stopMidChainCanContinue()
     {
         Fixture f;
-        f.http.script(ok(logsBody(kNowMs, kBatchLimit, 10, "a")));     // oldest: now - 9990 ms
-        f.http.script(std::nullopt);                                  // second batch hangs
+        f.http.script(ok(logsBody(kNowMs, kBatchLimit, 10, "a")));   // oldest: now - 9990 ms
+        f.http.script(std::nullopt);                                 // second batch hangs
         f.http.script(ok(logsBody(kNowMs - 9990, 5, 10, "b")));
         QSignalSpy batches(&f.loader, &ChainedLoader::batchAdded);
         f.loader.start(spec(), TimeRange::fromKey(u"1h"));
         QVERIFY(batches.wait(1000));
         f.loader.stop();
         QVERIFY(f.loader.wasStopped());
-        QVERIFY(f.loader.hasMore());                  // the range was not walked to its start
-        f.loader.loadMore();                          // continues from the oldest loaded entry
+        QVERIFY(f.loader.hasMore());   // the range was not walked to its start
+        f.loader.loadMore();           // continues from the oldest loaded entry
         QVERIFY(!f.loader.wasStopped());
         QVERIFY(f.finished.wait(1000));
         QCOMPARE(f.http.requests.size(), 3);
@@ -230,10 +234,10 @@ private slots:
         QVERIFY(f.finished.wait(1000));
         f.loader.start(spec(), TimeRange::fromKey(u"1h"), true);
         QVERIFY(f.loader.isLoading());
-        QCOMPARE(f.store.size(), 3);                          // still the shown entries
+        QCOMPARE(f.store.size(), 3);   // still the shown entries
         f.http.complete(1, ok(logsBody(kNowMs, 2, 10, "b")));
         QVERIFY(f.finished.wait(1000));
-        QCOMPARE(f.store.size(), 2);                          // replaced, not merged
+        QCOMPARE(f.store.size(), 2);   // replaced, not merged
     }
 
     void refreshThatFailsKeepsShown()
@@ -252,20 +256,20 @@ private slots:
     void refreshStoppedBeforeFirstBatchKeepsWhereItWas()
     {
         Fixture f;
-        f.http.script(ok(logsBody(kNowMs, kBatchLimit, 10, "a")));     // oldest: now - 9990 ms
-        f.http.script(std::nullopt);                                  // second batch hangs
-        f.http.script(std::nullopt);                                  // the refresh hangs
+        f.http.script(ok(logsBody(kNowMs, kBatchLimit, 10, "a")));   // oldest: now - 9990 ms
+        f.http.script(std::nullopt);                                 // second batch hangs
+        f.http.script(std::nullopt);                                 // the refresh hangs
         f.http.script(ok(logsBody(kNowMs - 9990, 5, 10, "b")));
         QSignalSpy batches(&f.loader, &ChainedLoader::batchAdded);
         f.loader.start(spec(), TimeRange::fromKey(u"1h"));
         QVERIFY(batches.wait(1000));
-        f.loader.stop();                                              // stopped mid-chain
+        f.loader.stop();   // stopped mid-chain
         f.loader.start(spec(), TimeRange::fromKey(u"1h"), true);
-        f.loader.stop();                                              // ...and the refresh too
+        f.loader.stop();   // ...and the refresh too
         QCOMPARE(f.store.size(), kBatchLimit);
         QVERIFY(f.loader.wasStopped());
         QVERIFY(f.loader.hasMore());
-        f.loader.loadMore();                                          // from the oldest shown entry
+        f.loader.loadMore();   // from the oldest shown entry
         QVERIFY(f.finished.wait(1000));
         QCOMPARE(jsonBody(f.http.requests[3]).value("to").toString(), QString::number(kNowMs - 9990));
         QCOMPARE(f.store.size(), kBatchLimit + 5);

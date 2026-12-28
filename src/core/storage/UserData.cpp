@@ -12,8 +12,9 @@ namespace lv {
 QString encodeTimeRange(const TimeRange& range)
 {
     if (range.kind() == TimeRange::Kind::Absolute)
-        return QStringLiteral("abs:%1:%2").arg(range.absoluteFrom().toMSecsSinceEpoch())
-                                          .arg(range.absoluteTo().toMSecsSinceEpoch());
+        return QStringLiteral("abs:%1:%2")
+            .arg(range.absoluteFrom().toMSecsSinceEpoch())
+            .arg(range.absoluteTo().toMSecsSinceEpoch());
     return range.key();
 }
 
@@ -59,24 +60,25 @@ QByteArray serializeSaved(const QList<SavedQuery>& list, QJsonDocument::JsonForm
 {
     QJsonArray arr;
     for (const SavedQuery& q : list) {
-        arr.append(QJsonObject{ { "id", q.id }, { "name", q.name }, { "env", q.environmentId },
-                                { "ns", q.namespaceName }, { "app", q.app }, { "q", q.searchText },
+        arr.append(QJsonObject{ { "id", q.id },
+                                { "name", q.name },
+                                { "env", q.environmentId },
+                                { "ns", q.namespaceName },
+                                { "app", q.app },
+                                { "q", q.searchText },
                                 { "range", encodeTimeRange(q.range) },
                                 { "created", double(q.createdAt.toMSecsSinceEpoch()) } });
     }
     return QJsonDocument(arr).toJson(format);
 }
-} // namespace
+}   // namespace
 
 SavedQueriesStore::SavedQueriesStore(KeyValueStore& store) : m_store(store)
 {
     m_list = parseSaved(QJsonDocument::fromJson(m_store.value(kSavedKey).toByteArray()).array());
 }
 
-QByteArray SavedQueriesStore::exportJson() const
-{
-    return serializeSaved(m_list, QJsonDocument::Indented);
-}
+QByteArray SavedQueriesStore::exportJson() const { return serializeSaved(m_list, QJsonDocument::Indented); }
 
 int SavedQueriesStore::importJson(const QByteArray& json, bool replace)
 {
@@ -86,7 +88,8 @@ int SavedQueriesStore::importJson(const QByteArray& json, bool replace)
     if (replace) m_list.clear();
     int added = 0;
     for (const SavedQuery& q : incoming) {
-        const bool known = std::any_of(m_list.cbegin(), m_list.cend(), [&](const SavedQuery& o) { return o.id == q.id; });
+        const bool known =
+            std::any_of(m_list.cbegin(), m_list.cend(), [&](const SavedQuery& o) { return o.id == q.id; });
         if (known) continue;
         m_list.append(q);
         ++added;
@@ -154,22 +157,16 @@ bool SavedQueriesStore::move(const QString& id, int toIndex)
     return false;
 }
 
-void SavedQueriesStore::save()
-{
-    m_store.setValue(kSavedKey, serializeSaved(m_list, QJsonDocument::Compact));
-}
+void SavedQueriesStore::save() { m_store.setValue(kSavedKey, serializeSaved(m_list, QJsonDocument::Compact)); }
 
 // ── SearchHistory ───────────────────────────────────────────────────────────
 
 namespace {
 const QString kHistoryKey = QStringLiteral("searchHistory");
 const QString kHistorySourcesKey = QStringLiteral("searchHistorySources");
-} // namespace
+}   // namespace
 
-QStringList SearchHistory::items() const
-{
-    return m_store.value(kHistoryKey).toStringList();
-}
+QStringList SearchHistory::items() const { return m_store.value(kHistoryKey).toStringList(); }
 
 void SearchHistory::add(const QString& text, const QString& source)
 {
@@ -185,8 +182,10 @@ void SearchHistory::add(const QString& text, const QString& source)
     const QVariantMap old = m_store.value(kHistorySourcesKey).toMap();
     for (const QString& item : std::as_const(list))
         if (old.contains(item)) sources.insert(item, old.value(item));
-    if (!source.isEmpty()) sources.insert(t, source);
-    else sources.remove(t);
+    if (!source.isEmpty())
+        sources.insert(t, source);
+    else
+        sources.remove(t);
     m_store.setValue(kHistorySourcesKey, sources);
 }
 
@@ -226,4 +225,4 @@ void SelectionMemory::setTimeRange(const TimeRange& range)
     m_store.setValue(QStringLiteral("selection/timeRange"), encodeTimeRange(range));
 }
 
-} // namespace lv
+}   // namespace lv

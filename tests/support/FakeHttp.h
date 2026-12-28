@@ -47,10 +47,7 @@ inline lv::HttpResponse failure(lv::HttpResponse::Failure f, const QString& text
     return r;
 }
 
-inline QJsonObject jsonBody(const lv::HttpRequest& r)
-{
-    return QJsonDocument::fromJson(r.body).object();
-}
+inline QJsonObject jsonBody(const lv::HttpRequest& r) { return QJsonDocument::fromJson(r.body).object(); }
 
 inline QByteArray header(const lv::HttpRequest& r, const QByteArray& name)
 {
@@ -59,7 +56,8 @@ inline QByteArray header(const lv::HttpRequest& r, const QByteArray& name)
     return {};
 }
 
-struct Row {
+struct Row
+{
     qint64 ms;
     QString message;
     QString level = QStringLiteral("info");
@@ -75,18 +73,20 @@ inline QByteArray logsBody(const QList<Row>& rows)
         lines.append(r.message);
     }
     const QJsonObject frame{
-        { "schema", QJsonObject{ { "fields", QJsonArray{ QJsonObject{ { "name", "labels" } },
-                                                          QJsonObject{ { "name", "Time" } },
-                                                          QJsonObject{ { "name", "Line" } } } } } },
+        { "schema",
+          QJsonObject{ { "fields", QJsonArray{ QJsonObject{ { "name", "labels" } }, QJsonObject{ { "name", "Time" } },
+                                               QJsonObject{ { "name", "Line" } } } } } },
         { "data", QJsonObject{ { "values", QJsonArray{ labels, times, lines } } } },
     };
-    const QJsonObject body{ { "results", QJsonObject{ { "A", QJsonObject{ { "status", 200 },
-                                                                         { "frames", QJsonArray{ frame } } } } } } };
+    const QJsonObject body{
+        { "results", QJsonObject{ { "A", QJsonObject{ { "status", 200 }, { "frames", QJsonArray{ frame } } } } } }
+    };
     return QJsonDocument(body).toJson(QJsonDocument::Compact);
 }
 
 // A logs response whose rows carry their own labels (all fields of an entry).
-struct LabeledRow {
+struct LabeledRow
+{
     qint64 ms;
     QJsonObject labels;
     QString message;
@@ -101,13 +101,14 @@ inline QByteArray labeledLogsBody(const QList<LabeledRow>& rows)
         lines.append(r.message);
     }
     const QJsonObject frame{
-        { "schema", QJsonObject{ { "fields", QJsonArray{ QJsonObject{ { "name", "labels" } },
-                                                          QJsonObject{ { "name", "Time" } },
-                                                          QJsonObject{ { "name", "Line" } } } } } },
+        { "schema",
+          QJsonObject{ { "fields", QJsonArray{ QJsonObject{ { "name", "labels" } }, QJsonObject{ { "name", "Time" } },
+                                               QJsonObject{ { "name", "Line" } } } } } },
         { "data", QJsonObject{ { "values", QJsonArray{ labels, times, lines } } } },
     };
-    const QJsonObject body{ { "results", QJsonObject{ { "A", QJsonObject{ { "status", 200 },
-                                                                         { "frames", QJsonArray{ frame } } } } } } };
+    const QJsonObject body{
+        { "results", QJsonObject{ { "A", QJsonObject{ { "status", 200 }, { "frames", QJsonArray{ frame } } } } } }
+    };
     return QJsonDocument(body).toJson(QJsonDocument::Compact);
 }
 
@@ -120,7 +121,8 @@ inline QByteArray logsBody(qint64 newestMs, int count, int stepMs = 10, const QS
     return logsBody(rows);
 }
 
-class FakeHttpCall : public lv::HttpCall {
+class FakeHttpCall : public lv::HttpCall
+{
 public:
     void abort() override { finish(failure(lv::HttpResponse::Failure::Cancelled, QStringLiteral("aborted"))); }
 
@@ -137,7 +139,8 @@ private:
     bool m_done = false;
 };
 
-class FakeHttpClient : public lv::HttpClient {
+class FakeHttpClient : public lv::HttpClient
+{
 public:
     // Responses for upcoming send() calls, in order. std::nullopt leaves that
     // call pending until complete() is called.
@@ -168,4 +171,4 @@ private:
     QList<std::optional<lv::HttpResponse>> m_script;
 };
 
-} // namespace lvtest
+}   // namespace lvtest

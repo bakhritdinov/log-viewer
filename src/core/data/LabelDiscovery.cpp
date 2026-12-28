@@ -4,19 +4,15 @@ namespace lv {
 
 LabelDiscovery::LabelDiscovery(HttpClient& http, ClassifyOptions options, QObject* parent)
     : QObject(parent), m_http(http), m_options(options)
-{
-}
+{}
 
-LabelDiscovery::~LabelDiscovery()
-{
-    cancel();
-}
+LabelDiscovery::~LabelDiscovery() { cancel(); }
 
 void LabelDiscovery::cancel()
 {
     if (!m_call) return;
     HttpCall* call = m_call;
-    m_call = nullptr;      // the Cancelled result is ignored by the handlers
+    m_call = nullptr;   // the Cancelled result is ignored by the handlers
     call->disconnect(this);
     call->abort();
 }
@@ -64,8 +60,7 @@ void LabelDiscovery::onPhase1(const HttpResponse& r)
     }
     m_partial = parsed;
     emit labelsFound(parsed.nsLabel, parsed.appLabel);
-    track(m_http.send(streamPairsRequest(m_connection, parsed.nsLabel, parsed.appLabel)),
-          &LabelDiscovery::onPhase2);
+    track(m_http.send(streamPairsRequest(m_connection, parsed.nsLabel, parsed.appLabel)), &LabelDiscovery::onPhase2);
 }
 
 void LabelDiscovery::onPairsOnly(const HttpResponse& r)
@@ -91,4 +86,4 @@ void LabelDiscovery::onPhase2(const HttpResponse& r)
     emit finished(m_partial);
 }
 
-} // namespace lv
+}   // namespace lv

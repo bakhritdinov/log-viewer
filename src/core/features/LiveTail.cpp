@@ -13,10 +13,7 @@ LiveTail::LiveTail(HttpClient& http, ParseExecutor& parser, ClassifyOptions opti
     connect(&m_timer, &QTimer::timeout, this, &LiveTail::poll);
 }
 
-LiveTail::~LiveTail()
-{
-    stop();
-}
+LiveTail::~LiveTail() { stop(); }
 
 void LiveTail::start(const SearchSpec& spec, const QDateTime& since)
 {
@@ -63,9 +60,9 @@ void LiveTail::poll()
     q.serverLevel = m_spec.serverLevel;
     q.timeFilter = timeSinceFilter(m_cursor);
     const QDateTime now = m_clock();
-    const HttpRequest req = logsQueryRequest(m_spec.connection, buildLogsQL(q),
-                                             QString::number(m_cursor.toMSecsSinceEpoch()),
-                                             QString::number(now.toMSecsSinceEpoch()));
+    const HttpRequest req =
+        logsQueryRequest(m_spec.connection, buildLogsQL(q), QString::number(m_cursor.toMSecsSinceEpoch()),
+                         QString::number(now.toMSecsSinceEpoch()));
     const quint64 gen = m_generation;
     m_call = m_http.send(req);
     connect(m_call, &HttpCall::finished, this, [this, gen](const HttpResponse& r) { onResponse(gen, r); });
@@ -118,8 +115,9 @@ void LiveTail::fail(const RequestError& e)
         m_failing = true;
         emit failed(e);
     }
-    schedule(m_failures == 1 && transient ? m_intervalMs
-                                          : int(std::min<qint64>(qint64(m_intervalMs) << std::clamp(m_failures - 1, 1, 12), kMaxBackoffMs)));
+    schedule(m_failures == 1 && transient
+                 ? m_intervalMs
+                 : int(std::min<qint64>(qint64(m_intervalMs) << std::clamp(m_failures - 1, 1, 12), kMaxBackoffMs)));
 }
 
 int TailBuffer::add(const LogEntries& entries)
@@ -141,4 +139,4 @@ void TailBuffer::clear()
     m_pending = 0;
 }
 
-} // namespace lv
+}   // namespace lv

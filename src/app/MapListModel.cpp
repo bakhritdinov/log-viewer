@@ -4,13 +4,9 @@ namespace lv {
 
 MapListModel::MapListModel(QByteArrayList roles, QObject* parent)
     : QAbstractListModel(parent), m_roles(std::move(roles))
-{
-}
+{}
 
-int MapListModel::rowCount(const QModelIndex& parent) const
-{
-    return parent.isValid() ? 0 : int(m_rows.size());
-}
+int MapListModel::rowCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : int(m_rows.size()); }
 
 QVariant MapListModel::data(const QModelIndex& index, int role) const
 {
@@ -45,4 +41,4 @@ void MapListModel::setRows(const QList<QVariantMap>& rows)
     emit countChanged();
 }
 
-} // namespace lv
+}   // namespace lv

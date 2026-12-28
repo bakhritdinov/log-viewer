@@ -11,16 +11,17 @@ LogEntry entry(qint64 offsetMs, const QString& msg, Level level = Level::Info, Q
 {
     return { kT0.addMSecs(offsetMs), msg, std::move(fields), level };
 }
-} // namespace
+}   // namespace
 
-class TestAnalysis : public QObject {
+class TestAnalysis : public QObject
+{
     Q_OBJECT
 
 private slots:
     void histogramBuckets()
     {
-        const LogEntries list = { entry(10000, "a", Level::Error), entry(20000, "b", Level::Warn),
-                                  entry(70000, "c"), entry(200000, "d", Level::Unknown) };
+        const LogEntries list = { entry(10000, "a", Level::Error), entry(20000, "b", Level::Warn), entry(70000, "c"),
+                                  entry(200000, "d", Level::Unknown) };
         const auto b = aggregateHistogram(list, 60000);
         QCOMPARE(b.size(), 4);
         QCOMPARE(b[0].startMs, kT0.toMSecsSinceEpoch());
@@ -60,7 +61,8 @@ private slots:
     void facets()
     {
         const LogEntries list = {
-            entry(0, "a", Level::Info, { { "service", "api" }, { "order_id", 48213 }, { "empty", "" }, { "message", "x" } }),
+            entry(0, "a", Level::Info,
+                  { { "service", "api" }, { "order_id", 48213 }, { "empty", "" }, { "message", "x" } }),
             entry(1, "b", Level::Info, { { "service", "api" }, { "ratio", 0.5 } }),
             entry(2, "c", Level::Info, { { "service", "gw" } }),
         };
@@ -77,8 +79,10 @@ private slots:
     {
         const LogEntries list{
             entry(0, "a", Level::Error, { { "service", "api" }, { "error_detail", "short" }, { "body", "ok" } }),
-            entry(1, "b", Level::Error, { { "service", "api" }, { "error_detail", "line one\nline two" },
-                                          { "body", QString(201, QLatin1Char('x')) } }),
+            entry(1, "b", Level::Error,
+                  { { "service", "api" },
+                    { "error_detail", "line one\nline two" },
+                    { "body", QString(201, QLatin1Char('x')) } }),
             entry(2, "c", Level::Error, { { "service", "gw" }, { "error_detail", "short" }, { "body", "ok" } }),
         };
         const FieldValueCounts f = computeFacets(list);
@@ -91,8 +95,7 @@ private slots:
     void facetsKeepAFieldWithARareLongValue()
     {
         LogEntries list;
-        for (int i = 0; i < 20; ++i)
-            list << entry(i, "m", Level::Info, { { "url", "/api/orders" } });
+        for (int i = 0; i < 20; ++i) list << entry(i, "m", Level::Info, { { "url", "/api/orders" } });
         const QString longUrl = "/api/search?q=" + QString(300, QLatin1Char('x'));
         list << entry(20, "m", Level::Info, { { "url", longUrl } });
         const FieldValueCounts f = computeFacets(list);
@@ -112,7 +115,8 @@ private slots:
                               << "user * logged in" << QStringList{ "3f2b8c1e-9a4d-4e2b-8f61-0c9d2e7a5b13" };
         QTest::newRow("timestamp") << "since 2026-10-15T11:58:42.318Z ok" << "since * ok"
                                    << QStringList{ "2026-10-15T11:58:42.318Z" };
-        QTest::newRow("ip and port") << "connect 10.0.12.7:5432 refused" << "connect * refused" << QStringList{ "10.0.12.7:5432" };
+        QTest::newRow("ip and port") << "connect 10.0.12.7:5432 refused" << "connect * refused"
+                                     << QStringList{ "10.0.12.7:5432" };
         QTest::newRow("hex id") << "trace 4f1c9a7e2bd03 done" << "trace * done" << QStringList{ "4f1c9a7e2bd03" };
         QTest::newRow("word with digits stays") << "POST /v1/charge 200" << "POST /v1/charge *" << QStringList{ "200" };
         QTest::newRow("hex-looking word stays") << "deadbeef failed" << "deadbeef failed" << QStringList{};
@@ -131,7 +135,8 @@ private slots:
     void patternsGroupAndRank()
     {
         LogEntries list;
-        for (int i = 0; i < 5; ++i) list << entry(i * 1000, QStringLiteral("timeout after %1 ms").arg(30000 + i), Level::Error);
+        for (int i = 0; i < 5; ++i)
+            list << entry(i * 1000, QStringLiteral("timeout after %1 ms").arg(30000 + i), Level::Error);
         for (int i = 0; i < 3; ++i) list << entry(i * 1000, QStringLiteral("GET /x %1").arg(200 + i));
         list << entry(9000, "timeout after 1 ms", Level::Warn);   // same text, other level: own group
         const auto p = extractPatterns(list, { 4, 3 });

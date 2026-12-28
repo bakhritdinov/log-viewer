@@ -16,7 +16,8 @@ class Session;
 // the command line (Windows, Linux) or the system's open-URL event (macOS);
 // on Windows the scheme is registered for the current user at start (no
 // installer or admin rights needed, the portable build too).
-class LinkHandler : public QObject {
+class LinkHandler : public QObject
+{
     Q_OBJECT
 public:
     explicit LinkHandler(QObject* parent = nullptr);
@@ -42,4 +43,4 @@ private:
     QPointer<QWindow> m_window;
 };
 
-} // namespace lv
+}   // namespace lv

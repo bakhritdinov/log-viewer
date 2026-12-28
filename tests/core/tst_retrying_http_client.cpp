@@ -12,7 +12,8 @@ using namespace lv;
 using namespace lvtest;
 
 namespace {
-struct Result {
+struct Result
+{
     int calls = 0;
     HttpResponse last;
 };
@@ -20,13 +21,17 @@ struct Result {
 void run(HttpClient& client, Result& result, int timeoutMs = 2000)
 {
     HttpCall* call = client.send(HttpRequest{ QUrl("https://grafana/api/ds/query") });
-    QObject::connect(call, &HttpCall::finished, [&result](const HttpResponse& r) { ++result.calls; result.last = r; });
+    QObject::connect(call, &HttpCall::finished, [&result](const HttpResponse& r) {
+        ++result.calls;
+        result.last = r;
+    });
     QTRY_COMPARE_WITH_TIMEOUT(result.calls, 1, timeoutMs);
     QTest::qWait(50);   // and only once
 }
-} // namespace
+}   // namespace
 
-class TestRetryingHttpClient : public QObject {
+class TestRetryingHttpClient : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -67,7 +72,7 @@ private slots:
             http.script(answer);
             RetryingHttpClient client(http, { 10, 10 });
             Result r;
-        run(client, r);
+            run(client, r);
             QCOMPARE(r.last.status, answer.status);
             QCOMPARE(r.last.failure, answer.failure);
             QCOMPARE(http.requests.size(), 1);
@@ -82,18 +87,18 @@ private slots:
         HttpCall* call = client.send(HttpRequest{ QUrl("https://grafana") });
         QSignalSpy finished(call, &HttpCall::finished);
         QTRY_COMPARE(http.requests.size(), 1);
-        QTest::qWait(50);                         // the first attempt failed; waiting to retry
+        QTest::qWait(50);   // the first attempt failed; waiting to retry
         call->abort();
         QCOMPARE(finished.size(), 1);
         QCOMPARE(finished.at(0).at(0).value<HttpResponse>().failure, HttpResponse::Failure::Cancelled);
         QTest::qWait(700);
-        QCOMPARE(http.requests.size(), 1);        // no retry after the cancel
+        QCOMPARE(http.requests.size(), 1);   // no retry after the cancel
     }
 
     void abortInFlightCancelsOnce()
     {
         FakeHttpClient http;
-        http.script(std::nullopt);                // stays pending
+        http.script(std::nullopt);   // stays pending
         RetryingHttpClient client(http, { 10 });
         HttpCall* call = client.send(HttpRequest{ QUrl("https://grafana") });
         QSignalSpy finished(call, &HttpCall::finished);

@@ -26,9 +26,10 @@ LogEntry entry(int i, Level level = Level::Info, QVariantMap fields = {})
 {
     return { kNow.addSecs(-i), QStringLiteral("m%1").arg(i), std::move(fields), level };
 }
-} // namespace
+}   // namespace
 
-class TestViewModels : public QObject {
+class TestViewModels : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -36,9 +37,9 @@ private slots:
     {
         QTest::addColumn<RequestError::Kind>("kind");
         using K = RequestError::Kind;
-        for (K k : { K::Unreachable, K::BlockedByBrowser, K::Tls, K::Unauthorized, K::Forbidden, K::NotFound,
-                     K::TooHeavy, K::RateLimited, K::BadQuery, K::Server, K::InvalidResponse, K::NotConfigured,
-                     K::UnknownLabels })
+        for (K k :
+             { K::Unreachable, K::BlockedByBrowser, K::Tls, K::Unauthorized, K::Forbidden, K::NotFound, K::TooHeavy,
+               K::RateLimited, K::BadQuery, K::Server, K::InvalidResponse, K::NotConfigured, K::UnknownLabels })
             QTest::newRow(QMetaEnum::fromType<ErrorInfo::Kind>().valueToKey(int(k))) << k;
     }
     void everyErrorKindIsPresentable()
@@ -56,12 +57,15 @@ private slots:
 
     void errorWording()
     {
-        QVERIFY(ErrorInfo::from({ RequestError::Kind::Unreachable, 0, {} }, {}, "grafana.example").message.contains("grafana.example"));
+        QVERIFY(ErrorInfo::from({ RequestError::Kind::Unreachable, 0, {} }, {}, "grafana.example")
+                    .message.contains("grafana.example"));
         QVERIFY(ErrorInfo::from({ RequestError::Kind::Unauthorized, 401, {} }, "PROD").message.contains("PROD"));
-        QVERIFY(ErrorInfo::from({ RequestError::Kind::UnknownLabels, 200, "host, region" }).message.contains("host, region"));
+        QVERIFY(ErrorInfo::from({ RequestError::Kind::UnknownLabels, 200, "host, region" })
+                    .message.contains("host, region"));
         QVERIFY(!ErrorInfo::from({ RequestError::Kind::Cancelled, 0, {} }).isActive());
         QVERIFY(!ErrorInfo::from({ RequestError::Kind::None, 0, {} }).isActive());
-        QCOMPARE(ErrorInfo::from({ RequestError::Kind::BlockedByBrowser, 0, {} }).secondaryAction, ErrorInfo::Action::CopyCorsHint);
+        QCOMPARE(ErrorInfo::from({ RequestError::Kind::BlockedByBrowser, 0, {} }).secondaryAction,
+                 ErrorInfo::Action::CopyCorsHint);
         const QString hint = corsHintForDevOps("https://logs.example");
         QVERIFY(hint.contains("Access-Control-Allow-Origin \"https://logs.example\""));
         QVERIFY(hint.contains("return 204"));
@@ -84,12 +88,12 @@ private slots:
         QCOMPARE(model.page(), 2);
         QCOMPARE(model.rowCount(), 50);
         QCOMPARE(model.firstRowNumber(), 201);
-        model.goToPage(9);                       // clamped
+        model.goToPage(9);   // clamped
         QCOMPARE(model.page(), 2);
         QCOMPARE(model.totalCount(), 250);
         QCOMPARE(model.loadedCount(), 250);
         QVERIFY(!model.canShowMore());
-        model.showMore();                        // not in paged mode
+        model.showMore();   // not in paged mode
         QCOMPARE(model.rowCount(), 50);
 
         model.setServiceField("_appName");
@@ -129,7 +133,7 @@ private slots:
         QCOMPARE(model.rowCount(), 231);
         model.reload(true);
         QCOMPARE(model.rowCount(), 100);
-        model.goToPage(1);                       // ignored in progressive mode
+        model.goToPage(1);   // ignored in progressive mode
         QCOMPARE(model.firstRowNumber(), 1);
     }
 
@@ -168,7 +172,7 @@ private slots:
     void oldestFirstReversesTheRows()
     {
         LogStore store;
-        store.add({ entry(0), entry(1), entry(2) });      // newest first in the store
+        store.add({ entry(0), entry(1), entry(2) });   // newest first in the store
         LogListModel model(&store);
         model.reload(true);
         QCOMPARE(model.entryAt(0)->message, "m0");

@@ -10,7 +10,8 @@ namespace lv {
 // Read-only list model whose rows are maps with a fixed set of roles. Used for
 // small derived lists (chips, suggestions, histogram buckets, facets, …) whose
 // content is computed by pure functions in the app layer.
-class MapListModel : public QAbstractListModel {
+class MapListModel : public QAbstractListModel
+{
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Provided by Session")
@@ -39,4 +40,4 @@ private:
     QList<QVariantMap> m_rows;
 };
 
-} // namespace lv
+}   // namespace lv

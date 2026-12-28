@@ -12,7 +12,8 @@ namespace lv {
 // instead and isSecure() turns false, so the environment form says so. A
 // value missing from the keychain is looked up in the settings too: it may
 // have been written while the keychain was unavailable.
-class KeychainSecretStore : public QObject, public SecretStore {
+class KeychainSecretStore : public QObject, public SecretStore
+{
     Q_OBJECT
 public:
     KeychainSecretStore(KeyValueStore& settings, const QString& service, QObject* parent = nullptr);
@@ -25,7 +26,7 @@ public:
 private:
     QString m_service;
     SettingsSecretStore m_fallback;
-    bool m_keychain = true;     // false once the keychain turned out to be missing
+    bool m_keychain = true;   // false once the keychain turned out to be missing
 };
 
-} // namespace lv
+}   // namespace lv

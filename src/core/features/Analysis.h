@@ -13,7 +13,8 @@ namespace lv {
 
 // ── Histogram ───────────────────────────────────────────────────────────────
 
-struct HistogramBucket {
+struct HistogramBucket
+{
     qint64 startMs = 0;
     // Counts indexed by histogramLevelIndex(): ERROR, WARN, INFO, DEBUG, TRACE, other.
     std::array<int, 6> counts{};
@@ -44,8 +45,9 @@ FieldValueCounts computeFacets(const LogEntries& entries);
 // ── Patterns ────────────────────────────────────────────────────────────────
 
 // A group of messages that differ only in variable parts (numbers, ids, …).
-struct MessagePattern {
-    QString templateText;            // variable parts replaced by "*"
+struct MessagePattern
+{
+    QString templateText;   // variable parts replaced by "*"
     Level level = Level::Unknown;
     int count = 0;
     QDateTime firstSeen;
@@ -56,14 +58,16 @@ struct MessagePattern {
     QList<int> trend;
 };
 
-struct PatternOptions {
+struct PatternOptions
+{
     int trendBuckets = 16;
     int examplesPerSlot = 3;
 };
 
 // The message with its variable parts replaced by "*" (consecutive ones merged),
 // and the replaced values in order.
-struct Templated {
+struct Templated
+{
     QString templateText;
     QStringList values;
 };
@@ -72,4 +76,4 @@ Templated templateMessage(const QString& message);
 // Groups entries by (template, level), most frequent first.
 QList<MessagePattern> extractPatterns(const LogEntries& entries, PatternOptions options = {});
 
-} // namespace lv
+}   // namespace lv

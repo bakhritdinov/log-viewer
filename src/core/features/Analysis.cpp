@@ -54,7 +54,8 @@ QList<HistogramBucket> aggregateHistogram(const LogEntries& entries, qint64 buck
 
 qint64 autoBucketMs(qint64 rangeSeconds)
 {
-    static constexpr qint64 steps[] = { 1000, 5000, 10000, 15000, 30000, 60000, 300000, 900000, 1800000, 3600000, 21600000, 86400000 };
+    static constexpr qint64 steps[] = { 1000,   5000,   10000,   15000,   30000,    60000,
+                                        300000, 900000, 1800000, 3600000, 21600000, 86400000 };
     if (rangeSeconds <= 0) return 60000;
     const double ideal = double(rangeSeconds) * 1000.0 / 60.0;
     for (qint64 s : steps)
@@ -101,11 +102,11 @@ Templated templateMessage(const QString& message)
     // Order matters: longer, more specific shapes first so a UUID is one "*",
     // not several numbers.
     static const QRegularExpression variable(QStringLiteral(
-        "\\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\b"   // UUID
+        "\\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\b"        // UUID
         "|\\b\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:[.,]\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?"   // timestamp
-        "|\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b"                                         // IPv4[:port]
-        "|\\b(?=[0-9a-fA-F]*\\d)(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{8,}\\b"                   // hex id: ≥8, digit and letter
-        "|-?\\b\\d+(?:\\.\\d+)?(?!\\d)"));                                                   // number, unit may follow (12.5s)
+        "|\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b"                                              // IPv4[:port]
+        "|\\b(?=[0-9a-fA-F]*\\d)(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{8,}\\b"   // hex id: ≥8, digit and letter
+        "|-?\\b\\d+(?:\\.\\d+)?(?!\\d)"));                                    // number, unit may follow (12.5s)
     Templated t;
     qsizetype last = 0;
     QRegularExpressionMatchIterator it = variable.globalMatch(message);
@@ -175,4 +176,4 @@ QList<MessagePattern> extractPatterns(const LogEntries& entries, PatternOptions 
     return out;
 }
 
-} // namespace lv
+}   // namespace lv

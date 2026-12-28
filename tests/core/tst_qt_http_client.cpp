@@ -14,7 +14,8 @@ namespace {
 
 // Answers by path: /ok → 200 echoing the request body, /fail → 503,
 // /hang → never answers. Records the raw request it received.
-class MiniServer : public QTcpServer {
+class MiniServer : public QTcpServer
+{
 public:
     MiniServer()
     {
@@ -70,9 +71,10 @@ HttpResponse sendAndWait(QtHttpClient& client, HttpRequest req, std::function<vo
     return spy.first().first().value<HttpResponse>();
 }
 
-} // namespace
+}   // namespace
 
-class TestQtHttpClient : public QObject {
+class TestQtHttpClient : public QObject
+{
     Q_OBJECT
 
 private slots:

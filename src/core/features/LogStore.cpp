@@ -38,7 +38,8 @@ bool LogStore::Filter::matches(const LogEntry& e) const
     const bool problem = e.level == Level::Warn || e.level == Level::Error;
     if (problemsOnly && !problem) return false;
     if (!messageTemplate.isEmpty()) {
-        const bool inPattern = (!templateProblemsOnly || problem) && templateMessage(e.message).templateText == messageTemplate;
+        const bool inPattern =
+            (!templateProblemsOnly || problem) && templateMessage(e.message).templateText == messageTemplate;
         return inPattern != excludeTemplate;
     }
     return true;
@@ -66,7 +67,8 @@ int LogStore::add(const LogEntries& entries)
         const LogEntries matched = filterEntries(fresh, m_filter);
         LogEntries visible;
         visible.reserve(m_visible.size() + matched.size());
-        std::merge(m_visible.cbegin(), m_visible.cend(), matched.cbegin(), matched.cend(), std::back_inserter(visible), newerFirst);
+        std::merge(m_visible.cbegin(), m_visible.cend(), matched.cbegin(), matched.cend(), std::back_inserter(visible),
+                   newerFirst);
         m_visible = std::move(visible);
     }
     ++m_revision;
@@ -114,10 +116,7 @@ LogEntries LogStore::filterEntries(const LogEntries& entries, const Filter& filt
     return out;
 }
 
-void LogStore::rebuildVisible()
-{
-    m_visible = filterEntries(m_all, m_filter);
-}
+void LogStore::rebuildVisible() { m_visible = filterEntries(m_all, m_filter); }
 
 int LogStore::pageCount(int pageSize) const
 {
@@ -126,10 +125,7 @@ int LogStore::pageCount(int pageSize) const
     return int((n + pageSize - 1) / pageSize);
 }
 
-int LogStore::clampPage(int page, int pageSize) const
-{
-    return std::clamp(page, 0, pageCount(pageSize) - 1);
-}
+int LogStore::clampPage(int page, int pageSize) const { return std::clamp(page, 0, pageCount(pageSize) - 1); }
 
 LogEntries LogStore::page(int page, int pageSize) const
 {
@@ -139,4 +135,4 @@ LogEntries LogStore::page(int page, int pageSize) const
     return v.mid(start, pageSize);
 }
 
-} // namespace lv
+}   // namespace lv

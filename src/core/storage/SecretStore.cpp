@@ -4,7 +4,7 @@ namespace lv {
 
 namespace {
 QString settingsKey(const QString& key) { return QStringLiteral("secrets/") + key; }
-} // namespace
+}   // namespace
 
 void SettingsSecretStore::read(const QString& key, ReadCallback done)
 {
@@ -23,4 +23,4 @@ void SettingsSecretStore::remove(const QString& key, DoneCallback done)
     done(true);
 }
 
-} // namespace lv
+}   // namespace lv

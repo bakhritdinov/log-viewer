@@ -21,15 +21,16 @@ inline const QString kSchemaKey = QStringLiteral("schema/version");
 // working for whoever stays on it; only Ecotone's settings (a feature that is
 // gone) are dropped. Computed without side effects; the caller writes the
 // secrets first and changes the settings only once they are stored.
-struct LegacyMigration {
+struct LegacyMigration
+{
     bool needed = false;
     QList<Environment> environments;
     QString currentId;
-    QHash<QString, QString> secrets;                 // SecretStore key → value
-    QList<QPair<QString, QVariant>> settings;        // new key → value
-    QStringList keysToRemove;                        // Ecotone's settings (incl. its DB password)
+    QHash<QString, QString> secrets;            // SecretStore key → value
+    QList<QPair<QString, QVariant>> settings;   // new key → value
+    QStringList keysToRemove;                   // Ecotone's settings (incl. its DB password)
 };
 
 LegacyMigration planLegacyMigration(const KeyValueStore& store);
 
-} // namespace lv
+}   // namespace lv

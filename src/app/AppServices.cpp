@@ -6,8 +6,12 @@ namespace lv {
 
 AppServices::AppServices(HttpClient& http, KeyValueStore& settings, SecretStore& secrets,
                          std::unique_ptr<ParseExecutor> parser, ClassifyOptions classify, Clock clock)
-    : m_http(http), m_settings(settings), m_secrets(secrets), m_parser(std::move(parser)),
-      m_classify(classify), m_clock(std::move(clock))
+    : m_http(http),
+      m_settings(settings),
+      m_secrets(secrets),
+      m_parser(std::move(parser)),
+      m_classify(classify),
+      m_clock(std::move(clock))
 {
     reloadStores();
 }
@@ -50,8 +54,10 @@ void runLegacyMigration(AppServices& services, std::function<void(bool ok)> done
         services.secrets().write(it.key(), it.value(), [remaining, failed, finish, done](bool ok) {
             if (!ok) *failed = true;
             if (--*remaining > 0) return;
-            if (*failed) done(false);
-            else finish();
+            if (*failed)
+                done(false);
+            else
+                finish();
         });
     }
 }
@@ -73,4 +79,4 @@ void AppServices::refineBrowserError(const RequestError& error, const QUrl& serv
     });
 }
 
-} // namespace lv
+}   // namespace lv

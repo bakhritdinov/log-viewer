@@ -1,5 +1,5 @@
-#include "app/DeviceBridge.h"
 #include "app/Session.h"
+#include "app/DeviceBridge.h"
 
 #include "app/Preferences.h"
 
@@ -23,18 +23,19 @@ QPointer<Session> g_instance;
 const QString kRecentKey = QStringLiteral("recent/sources");
 constexpr int kRecentCapacity = 5;
 
-
-} // namespace
+}   // namespace
 
 // ── construction / singleton ────────────────────────────────────────────────
 
 Session::Session(AppServices& services, QObject* parent)
-    : QObject(parent), m_services(services),
+    : QObject(parent),
+      m_services(services),
       m_discovery(std::make_unique<LabelDiscovery>(services.http(), services.classifyOptions())),
-      m_loader(std::make_unique<ChainedLoader>(services.http(), services.parser(), m_store,
-                                               services.classifyOptions(), services.clock())),
+      m_loader(std::make_unique<ChainedLoader>(services.http(), services.parser(), m_store, services.classifyOptions(),
+                                               services.clock())),
       m_environments(new MapListModel(presenters::environmentRoles(), this)),
-      m_recent(new MapListModel({ "environmentId", "environmentName", "environmentColor", "namespaceName", "app" }, this)),
+      m_recent(
+          new MapListModel({ "environmentId", "environmentName", "environmentColor", "namespaceName", "app" }, this)),
       m_chips(new MapListModel(presenters::chipRoles(), this)),
       m_suggestions(new MapListModel(presenters::suggestionRoles(), this)),
       m_histogram(new MapListModel(presenters::histogramRoles(), this)),
@@ -62,9 +63,7 @@ Session::Session(AppServices& services, QObject* parent)
     connect(m_loader.get(), &ChainedLoader::batchAdded, this, &Session::onBatch);
     connect(m_loader.get(), &ChainedLoader::finished, this, &Session::onLoadFinished);
     connect(m_loader.get(), &ChainedLoader::loadingChanged, this, &Session::loadingChanged);
-    connect(m_loader.get(), &ChainedLoader::failed, this, [this](const RequestError& e) {
-        fail(e);
-    });
+    connect(m_loader.get(), &ChainedLoader::failed, this, [this](const RequestError& e) { fail(e); });
 
     connect(&m_autoRefresh, &QTimer::timeout, this, [this] {
         if (!isLoading() && !m_app.isEmpty()) runSearch(true);
@@ -85,15 +84,9 @@ Session::~Session()
     if (g_instance == this) g_instance = nullptr;
 }
 
-void Session::setInstance(Session* session)
-{
-    g_instance = session;
-}
+void Session::setInstance(Session* session) { g_instance = session; }
 
-Session* Session::instance()
-{
-    return g_instance;
-}
+Session* Session::instance() { return g_instance; }
 
 Session* Session::create(QQmlEngine*, QJSEngine* engine)
 {
@@ -125,8 +118,14 @@ void Session::resolveConnection(std::function<void(const Connection&)> done)
     auto step = [pending, token, finish] {
         if (--*pending == 0) finish(*token);
     };
-    m_services.secrets().read(env.passwordKey(), [password, step](bool, const QString& v) { *password = v; step(); });
-    m_services.secrets().read(env.tokenKey(), [token, step](bool, const QString& v) { *token = v; step(); });
+    m_services.secrets().read(env.passwordKey(), [password, step](bool, const QString& v) {
+        *password = v;
+        step();
+    });
+    m_services.secrets().read(env.tokenKey(), [token, step](bool, const QString& v) {
+        *token = v;
+        step();
+    });
 }
 
 void Session::start()
@@ -268,8 +267,8 @@ void Session::environmentsEdited(const QString& changedId)
     refreshEnvironments();
     refreshSavedQueries();
     refreshRecent();
-    const bool currentAffected = changedId.isEmpty() || changedId == environmentId()
-                              || !m_services.environments().find(environmentId());
+    const bool currentAffected =
+        changedId.isEmpty() || changedId == environmentId() || !m_services.environments().find(environmentId());
     emit environmentChanged();
     if (currentAffected) switchEnvironment(m_services.environments().current().id);
 }
@@ -303,25 +302,13 @@ void Session::setSearchText(const QString& text)
     emit searchTextChanged();
 }
 
-QStringList Session::searchTerms() const
-{
-    return Query::parse(m_searchText).words();
-}
+QStringList Session::searchTerms() const { return Query::parse(m_searchText).words(); }
 
-int Session::loadStep() const
-{
-    return m_prefs->loadStep();
-}
+int Session::loadStep() const { return m_prefs->loadStep(); }
 
-QStringList Session::history() const
-{
-    return m_services.history().items();
-}
+QStringList Session::history() const { return m_services.history().items(); }
 
-QString Session::historySource(const QString& text) const
-{
-    return m_services.history().source(text);
-}
+QString Session::historySource(const QString& text) const { return m_services.history().source(text); }
 
 QStringList Session::historyLabels() const
 {
@@ -336,18 +323,23 @@ void Session::search()
     const QueryProblem problem = checkQuery(m_searchText);
     QString message;
     switch (problem.kind) {
-    case QueryProblem::Kind::None: break;
-    case QueryProblem::Kind::UnclosedQuote:
-        message = problem.field.isEmpty()
-            ? QCoreApplication::translate("Session", "A quote is not closed — the search was not run")
-            : QCoreApplication::translate("Session", "A quote after %1: is not closed — the search was not run").arg(problem.field);
-        break;
-    case QueryProblem::Kind::BadRegex:
-        message = QCoreApplication::translate("Session", "The regular expression for %1 is not valid — the search was not run").arg(problem.field);
-        break;
-    case QueryProblem::Kind::EmptyValue:
-        message = QCoreApplication::translate("Session", "%1: has no value — the search was not run").arg(problem.field);
-        break;
+        case QueryProblem::Kind::None: break;
+        case QueryProblem::Kind::UnclosedQuote:
+            message =
+                problem.field.isEmpty()
+                    ? QCoreApplication::translate("Session", "A quote is not closed — the search was not run")
+                    : QCoreApplication::translate("Session", "A quote after %1: is not closed — the search was not run")
+                          .arg(problem.field);
+            break;
+        case QueryProblem::Kind::BadRegex:
+            message = QCoreApplication::translate("Session",
+                                                  "The regular expression for %1 is not valid — the search was not run")
+                          .arg(problem.field);
+            break;
+        case QueryProblem::Kind::EmptyValue:
+            message =
+                QCoreApplication::translate("Session", "%1: has no value — the search was not run").arg(problem.field);
+            break;
     }
     if (m_searchError != message) {
         m_searchError = message;
@@ -375,8 +367,10 @@ void Session::runSearch(bool keepSlice)
     setFiltering(false);
     // A new search drops a client-side histogram filter; a level promoted into
     // the query stays until the user clears it.
-    if (m_levelServerSide) m_store.setFilter({ 0, 0, m_activeLevel });
-    else resetLevelFilter();
+    if (m_levelServerSide)
+        m_store.setFilter({ 0, 0, m_activeLevel });
+    else
+        resetLevelFilter();
 
     resolveConnection([this, keepSlice](const Connection&) {
         m_queryTimer.start();
@@ -384,9 +378,14 @@ void Session::runSearch(bool keepSlice)
         m_loader->setStep(m_prefs->loadStep());
         // The same search again (refresh, pull to refresh, auto refresh): the
         // shown entries stay until the new ones come.
-        const QString key = QStringList{ environmentId(), m_namespace, m_app, m_searchText,
-                                         encodeTimeRange(m_range), levelName(m_activeLevel),
-                                         m_levelServerSide ? QStringLiteral("s") : QString() }.join(QChar(0x1f));
+        const QString key = QStringList{ environmentId(),
+                                         m_namespace,
+                                         m_app,
+                                         m_searchText,
+                                         encodeTimeRange(m_range),
+                                         levelName(m_activeLevel),
+                                         m_levelServerSide ? QStringLiteral("s") : QString() }
+                                .join(QChar(0x1f));
         m_loader->start(currentSpec(), m_range, key == m_loadedSearchKey);
         m_loadedSearchKey = key;
         m_logs->reload(!keepSlice);
@@ -464,7 +463,8 @@ bool Session::setAbsoluteRange(const QString& fromText, const QString& toText)
 {
     const auto r = TimeRange::absolute(TimeRange::parseBound(fromText), TimeRange::parseBound(toText));
     if (!r) {
-        m_rangeError = QCoreApplication::translate("Session", "Check the dates: both are required and the start must be before the end.");
+        m_rangeError = QCoreApplication::translate(
+            "Session", "Check the dates: both are required and the start must be before the end.");
         emit rangeErrorChanged();
         return false;
     }
@@ -543,22 +543,23 @@ void Session::stopLoading()
 
 void Session::retry()
 {
-    if (m_streams.isEmpty()) start();
-    else runSearch(false);
+    if (m_streams.isEmpty())
+        start();
+    else
+        runSearch(false);
 }
 
-void Session::narrowRange()
-{
-    setPreset(QStringLiteral("1h"));
-}
+void Session::narrowRange() { setPreset(QStringLiteral("1h")); }
 
 void Session::setAutoRefreshSeconds(int seconds)
 {
     seconds = std::max(0, seconds);
     if (m_autoRefreshSeconds == seconds) return;
     m_autoRefreshSeconds = seconds;
-    if (seconds > 0) m_autoRefresh.start(seconds * 1000);
-    else m_autoRefresh.stop();
+    if (seconds > 0)
+        m_autoRefresh.start(seconds * 1000);
+    else
+        m_autoRefresh.stop();
     emit autoRefreshChanged();
 }
 
@@ -569,10 +570,7 @@ void Session::setError(const ErrorInfo& error)
     emit errorChanged();
 }
 
-void Session::clearError()
-{
-    setError({});
-}
+void Session::clearError() { setError({}); }
 
 void Session::fail(const RequestError& error)
 {
@@ -581,11 +579,12 @@ void Session::fail(const RequestError& error)
     // In the browser: CORS or no connection? Asked of the server; the answer
     // replaces the error if it is still the one shown.
     const quint64 failure = ++m_failureGeneration;
-    m_services.refineBrowserError(error, m_services.environments().current().url, this, [this, failure](const RequestError& refined) {
-        if (failure != m_failureGeneration || !m_error.isActive() || refined.kind == m_requestError.kind) return;
-        m_requestError = refined;
-        setError(ErrorInfo::from(refined, environmentName(), m_services.environments().current().url.host()));
-    });
+    m_services.refineBrowserError(
+        error, m_services.environments().current().url, this, [this, failure](const RequestError& refined) {
+            if (failure != m_failureGeneration || !m_error.isActive() || refined.kind == m_requestError.kind) return;
+            m_requestError = refined;
+            setError(ErrorInfo::from(refined, environmentName(), m_services.environments().current().url.host()));
+        });
 }
 
 void Session::retranslate()
@@ -595,7 +594,8 @@ void Session::retranslate()
         emit errorChanged();
     }
     if (!m_rangeError.isEmpty()) {
-        m_rangeError = QCoreApplication::translate("Session", "Check the dates: both are required and the start must be before the end.");
+        m_rangeError = QCoreApplication::translate(
+            "Session", "Check the dates: both are required and the start must be before the end.");
         emit rangeErrorChanged();
     }
     if (!m_store.filter().messageTemplate.isEmpty()) {
@@ -640,10 +640,7 @@ QString Session::boundOnDay(const QString& boundText, QDate day, bool endOfPerio
     return presenters::boundOnDay(boundText, day, endOfPeriod);
 }
 
-void Session::refreshHistogram()
-{
-    scheduleAnalysis();
-}
+void Session::refreshHistogram() { scheduleAnalysis(); }
 
 void Session::applyBucketFilter(int bucketIndex, const QString& level, bool problemsOnly)
 {
@@ -651,10 +648,13 @@ void Session::applyBucketFilter(int bucketIndex, const QString& level, bool prob
     const qint64 from = m_buckets.at(bucketIndex).startMs;
     m_activeLevel = levelFromName(level);
     m_levelServerSide = false;
-    const auto fmt = [](qint64 ms) { return QDateTime::fromMSecsSinceEpoch(ms).toLocalTime().toString(QStringLiteral("HH:mm:ss")); };
+    const auto fmt = [](qint64 ms) {
+        return QDateTime::fromMSecsSinceEpoch(ms).toLocalTime().toString(QStringLiteral("HH:mm:ss"));
+    };
     QString label = QStringLiteral("%1 → %2").arg(fmt(from), fmt(from + m_bucketMs));
     LogStore::Filter filter{ from, from + m_bucketMs, m_activeLevel };
-    if (m_activeLevel != Level::Unknown) label += QStringLiteral(" · ") + level;
+    if (m_activeLevel != Level::Unknown)
+        label += QStringLiteral(" · ") + level;
     else if (problemsOnly) {
         filter.problemsOnly = true;
         label += QStringLiteral(" · ERROR + WARN");
@@ -666,8 +666,8 @@ void Session::applyLevelFilter(const QString& level)
 {
     // Picking the active level again turns the filter off (no extra chip needed).
     const LogStore::Filter& current = m_store.filter();
-    if (!m_levelServerSide && current.toMs == 0 && current.messageTemplate.isEmpty()
-        && current.level != Level::Unknown && current.level == levelFromName(level)) {
+    if (!m_levelServerSide && current.toMs == 0 && current.messageTemplate.isEmpty() && current.level != Level::Unknown
+        && current.level == levelFromName(level)) {
         clearHistogramFilter();
         return;
     }
@@ -687,8 +687,8 @@ void Session::applyStoreFilter(const LogStore::Filter& filter, const QString& la
     m_services.parser().run(this, [this, all, revision, generation, filter, label]() -> ParseExecutor::Apply {
         LogEntries visible = LogStore::filterEntries(all, filter);
         return [this, revision, generation, filter, label, visible = std::move(visible)]() mutable {
-            if (generation != m_filterGeneration) return;            // superseded
-            if (revision != m_store.revision()) {                    // entries arrived meanwhile
+            if (generation != m_filterGeneration) return;   // superseded
+            if (revision != m_store.revision()) {           // entries arrived meanwhile
                 applyStoreFilter(filter, label);
                 return;
             }
@@ -737,10 +737,7 @@ void Session::clearHistogramFilter()
 
 // ── facets / patterns / chips ───────────────────────────────────────────────
 
-void Session::refreshDerived()
-{
-    scheduleAnalysis();
-}
+void Session::refreshDerived() { scheduleAnalysis(); }
 
 void Session::markPatternsStale()
 {
@@ -759,7 +756,8 @@ void Session::scheduleAnalysis()
                                                          : m_range.resolve(m_services.clock()()).seconds();
     const qint64 bucketMs = m_manualBucketMs > 0 ? m_manualBucketMs : autoBucketMs(span);
     const quint64 revision = m_store.revision();
-    const bool wantCounts = revision != m_analyzedRevision || bucketMs != m_bucketMs || m_buckets.isEmpty() != m_store.all().isEmpty();
+    const bool wantCounts =
+        revision != m_analyzedRevision || bucketMs != m_bucketMs || m_buckets.isEmpty() != m_store.all().isEmpty();
     // Kept current even while the list is shown: the "Patterns N" switch counts them.
     const bool wantPatterns = m_patternsStale;
     if (!wantCounts && !wantPatterns) return;
@@ -807,7 +805,8 @@ void Session::scheduleAnalysis()
             presenters::sortPatterns(patterns, patternSort);
             patternRows = presenters::patternRows(patterns);
         }
-        QList<QVariantMap> histogramRows = wantCounts ? presenters::histogramRows(buckets, bucketMs) : QList<QVariantMap>();
+        QList<QVariantMap> histogramRows =
+            wantCounts ? presenters::histogramRows(buckets, bucketMs) : QList<QVariantMap>();
         return [=, this, buckets = std::move(buckets), facets = std::move(facets),
                 histogramRows = std::move(histogramRows), patternRows = std::move(patternRows)]() {
             m_analysisRunning = false;
@@ -817,7 +816,8 @@ void Session::scheduleAnalysis()
                 m_buckets = buckets;
                 m_histogramMax = 0;
                 // As in 2.8: the chart shows WARN and ERROR, scaled to them.
-                for (const HistogramBucket& b : m_buckets) m_histogramMax = std::max(m_histogramMax, b.counts[0] + b.counts[1]);
+                for (const HistogramBucket& b : m_buckets)
+                    m_histogramMax = std::max(m_histogramMax, b.counts[0] + b.counts[1]);
                 m_levelTotals = presenters::levelTotals(m_buckets);
                 m_histogram->setRows(histogramRows);
                 emit histogramChanged();
@@ -842,8 +842,8 @@ void Session::scheduleAnalysis()
 void Session::refreshFacets()
 {
     // Rows only, from the counts the background analysis produced.
-    m_facets->setRows(presenters::facetRows(m_facetCounts, m_facetFilter, m_expandedFacets,
-                                            Query::parse(m_searchText).filters()));
+    m_facets->setRows(
+        presenters::facetRows(m_facetCounts, m_facetFilter, m_expandedFacets, Query::parse(m_searchText).filters()));
     m_suggestions->setRows(presenters::suggestionRows(suggest(m_searchText, m_facetCounts)));
     emit facetsChanged();
 }
@@ -869,10 +869,7 @@ void Session::setPatternsEnabled(bool on)
     emit patternsChanged();
 }
 
-void Session::refreshPatterns()
-{
-    scheduleAnalysis();
-}
+void Session::refreshPatterns() { scheduleAnalysis(); }
 
 void Session::setShowSinglePatterns(bool on)
 {
@@ -895,7 +892,8 @@ void Session::setPatternSort(const QString& order)
 QString Session::jsonStyled(const QString& json, const QVariantMap& colors) const
 {
     const auto c = [&](const char* kind) { return colors.value(QLatin1String(kind)).toString(); };
-    return presenters::jsonStyled(json, { c("key"), c("string"), c("number"), c("boolean"), c("null"), c("punctuation") });
+    return presenters::jsonStyled(json,
+                                  { c("key"), c("string"), c("number"), c("boolean"), c("null"), c("punctuation") });
 }
 
 QString Session::highlight(const QString& text, const QStringList& terms, const QString& color) const
@@ -917,7 +915,8 @@ void Session::showPattern(int index, bool exclude)
 QString Session::patternFilterLabel(const LogStore::Filter& f) const
 {
     return (f.excludeTemplate ? QCoreApplication::translate("Session", "Without pattern: %1")
-                              : QCoreApplication::translate("Session", "Pattern: %1")).arg(f.messageTemplate);
+                              : QCoreApplication::translate("Session", "Pattern: %1"))
+        .arg(f.messageTemplate);
 }
 
 void Session::refreshChipsAndSuggestions()
@@ -949,10 +948,7 @@ void Session::selectPrevious()
     if (m_selectedRow > 0) setSelectedRow(m_selectedRow - 1);
 }
 
-EntryDetails Session::selectedEntry() const
-{
-    return detailsOf(m_logs, m_selectedRow);
-}
+EntryDetails Session::selectedEntry() const { return detailsOf(m_logs, m_selectedRow); }
 
 EntryDetails Session::detailsOf(LogListModel* model, int row) const
 {
@@ -972,8 +968,8 @@ void Session::refreshEnvironments()
 
 void Session::refreshSavedQueries()
 {
-    m_saved->setRows(presenters::savedQueryRows(m_services.savedQueries().all(),
-                                                m_services.environments().environments()));
+    m_saved->setRows(
+        presenters::savedQueryRows(m_services.savedQueries().all(), m_services.environments().environments()));
 }
 
 void Session::refreshRecent()
@@ -984,8 +980,10 @@ void Session::refreshRecent()
         const QJsonObject o = v.toObject();
         const auto env = m_services.environments().find(o.value("env").toString());
         if (!env) continue;
-        rows << QVariantMap{ { "environmentId", env->id }, { "environmentName", env->name },
-                             { "environmentColor", env->color }, { "namespaceName", o.value("ns").toString() },
+        rows << QVariantMap{ { "environmentId", env->id },
+                             { "environmentName", env->name },
+                             { "environmentColor", env->color },
+                             { "namespaceName", o.value("ns").toString() },
                              { "app", o.value("app").toString() } };
     }
     m_recent->setRows(rows);
@@ -994,7 +992,7 @@ void Session::refreshRecent()
 QString Session::suggestedQueryName() const
 {
     const QString base = m_searchText.trimmed().isEmpty() ? m_app
-                       : m_app.isEmpty() ? m_searchText.trimmed()
+                       : m_app.isEmpty()                  ? m_searchText.trimmed()
                                          : QStringLiteral("%1 · %2").arg(m_app, m_searchText.trimmed());
     // Not a name already taken: saving with the suggestion adds a query, it
     // does not silently overwrite one.
@@ -1029,8 +1027,10 @@ void Session::runSavedQuery(const QString& id)
             emit sourceChanged();
             return;
         }
-        if (q.namespaceName == m_namespace && q.app == m_app) runSearch(false);
-        else selectSource(q.namespaceName, q.app);
+        if (q.namespaceName == m_namespace && q.app == m_app)
+            runSearch(false);
+        else
+            selectSource(q.namespaceName, q.app);
         return;
     }
 }
@@ -1107,10 +1107,7 @@ int Session::importSavedQueries(const QUrl& file, bool replace)
     return added;
 }
 
-QString Session::savedQueriesJson() const
-{
-    return QString::fromUtf8(m_services.savedQueries().exportJson());
-}
+QString Session::savedQueriesJson() const { return QString::fromUtf8(m_services.savedQueries().exportJson()); }
 
 int Session::importSavedQueriesJson(const QString& json, bool replace)
 {
@@ -1154,8 +1151,8 @@ QString Session::shareLink(bool fixedRange, bool includeSelection) const
     v.searchText = m_searchText;
     v.range = m_range;
     if (fixedRange && m_range.kind() != TimeRange::Kind::Absolute) {
-        const TimeRange::Window w = m_loader->window().seconds() > 0 ? m_loader->window()
-                                                                     : m_range.resolve(m_services.clock()());
+        const TimeRange::Window w =
+            m_loader->window().seconds() > 0 ? m_loader->window() : m_range.resolve(m_services.clock()());
         if (const auto abs = TimeRange::absolute(w.from, w.to)) v.range = *abs;
     }
     if (includeSelection) {
@@ -1180,15 +1177,19 @@ bool Session::openLink(const QString& url)
     setSearchText(view->searchText);
     applyRange(view->range);
     if (env->id != environmentId() || m_streams.isEmpty()) {
-        if (env->id != environmentId()) switchEnvironment(env->id);
-        else start();
+        if (env->id != environmentId())
+            switchEnvironment(env->id);
+        else
+            start();
         m_namespace = view->namespaceName;   // picked up by onDiscovered
         m_app = view->app;
         emit sourceChanged();
         return true;
     }
-    if (view->namespaceName == m_namespace && view->app == m_app) runSearch(false);
-    else selectSource(view->namespaceName, view->app);
+    if (view->namespaceName == m_namespace && view->app == m_app)
+        runSearch(false);
+    else
+        selectSource(view->namespaceName, view->app);
     return true;
 }
 
@@ -1202,7 +1203,9 @@ void Session::dismissLinkBanner()
 QString Session::corsHint() const
 {
     const QUrl base(m_shareBaseUrl);
-    return corsHintForDevOps(base.isValid() && !base.isEmpty() ? base.adjusted(QUrl::RemovePath | QUrl::RemoveFragment | QUrl::RemoveQuery).toString() : QString());
+    return corsHintForDevOps(base.isValid() && !base.isEmpty()
+                                 ? base.adjusted(QUrl::RemovePath | QUrl::RemoveFragment | QUrl::RemoveQuery).toString()
+                                 : QString());
 }
 
-} // namespace lv
+}   // namespace lv

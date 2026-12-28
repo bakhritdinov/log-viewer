@@ -13,7 +13,8 @@ using namespace lvtest;
 
 // logviewer:// links on the desktop: from the command line, and handed from a
 // second start to the running app.
-class TestLinks : public QObject {
+class TestLinks : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -36,7 +37,7 @@ private slots:
         Session session(services);
 
         LinkHandler running;
-        QVERIFY(!running.handedToRunningApp({}));              // nobody listens yet
+        QVERIFY(!running.handedToRunningApp({}));   // nobody listens yet
         running.listen(session, nullptr);
 
         QSignalSpy missing(&session, &Session::linkEnvironmentMissing);
@@ -47,7 +48,7 @@ private slots:
             LinkHandler other;
             handed = other.handedToRunningApp("logviewer://open?v=1&env=QA&ns=a&app=b&range=1h");
         });
-        QTRY_COMPARE(missing.count(), 1);                      // the running app opened it
+        QTRY_COMPARE(missing.count(), 1);   // the running app opened it
         second.join();
         QVERIFY(handed);
         QCOMPARE(missing.first().first().toString(), "QA");

@@ -13,7 +13,8 @@ class Preferences;
 // entries: pages (desktop: page / pageCount / goToPage) or a growing window
 // (mobile feed: showMore()). The store is owned elsewhere; call reload() after
 // it changed.
-class LogListModel : public QAbstractListModel {
+class LogListModel : public QAbstractListModel
+{
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Provided by Session")
@@ -29,16 +30,16 @@ class LogListModel : public QAbstractListModel {
 
 public:
     enum Role {
-        TimeTextRole = Qt::UserRole + 1,  // "HH:mm:ss.zzz", local time
-        DateTimeTextRole,                 // "yyyy-MM-dd HH:mm:ss.zzz", local time
+        TimeTextRole = Qt::UserRole + 1,   // "HH:mm:ss.zzz", local time
+        DateTimeTextRole,                  // "yyyy-MM-dd HH:mm:ss.zzz", local time
         TimeMsRole,
         MessageRole,
-        LevelRole,                        // "ERROR" … "" for unknown
-        ServiceRole,                      // app/service label value
+        LevelRole,     // "ERROR" … "" for unknown
+        ServiceRole,   // app/service label value
         FieldsRole,
         TraceIdRole,
-        OneLineRole,                      // message on one line (" ↵ " between lines)
-        MoreLinesRole,                    // lines after the first
+        OneLineRole,     // message on one line (" ↵ " between lines)
+        MoreLinesRole,   // lines after the first
     };
 
     explicit LogListModel(const LogStore* store = nullptr, QObject* parent = nullptr);
@@ -98,4 +99,4 @@ private:
     int m_limit = 100;
 };
 
-} // namespace lv
+}   // namespace lv

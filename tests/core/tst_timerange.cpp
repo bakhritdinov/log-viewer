@@ -4,7 +4,8 @@
 
 using namespace lv;
 
-class TestTimeRange : public QObject {
+class TestTimeRange : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -70,9 +71,9 @@ private slots:
         QCOMPARE(ok->key(), QString());
         QCOMPARE(ok->resolve(QDateTime::currentDateTimeUtc()).seconds(), qint64(10800));
 
-        QVERIFY(!TimeRange::absolute(b, a).has_value());          // reversed
-        QVERIFY(!TimeRange::absolute(a, a).has_value());          // empty
-        QVERIFY(!TimeRange::absolute(QDateTime(), b).has_value()); // missing bound
+        QVERIFY(!TimeRange::absolute(b, a).has_value());             // reversed
+        QVERIFY(!TimeRange::absolute(a, a).has_value());             // empty
+        QVERIFY(!TimeRange::absolute(QDateTime(), b).has_value());   // missing bound
     }
 
     void parseBound()

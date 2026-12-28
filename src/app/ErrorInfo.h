@@ -10,7 +10,8 @@ namespace lv {
 
 // A request error as the user sees it: what happened, why, and what to do.
 // Shared by every design; texts are translatable (tr()).
-class ErrorInfo {
+class ErrorInfo
+{
     Q_GADGET
     QML_VALUE_TYPE(errorInfo)
     Q_PROPERTY(bool active READ isActive)
@@ -26,8 +27,21 @@ class ErrorInfo {
 
 public:
     enum class Kind {
-        None, Unreachable, BlockedByBrowser, Tls, Unauthorized, Forbidden, NotFound, TooHeavy,
-        RateLimited, BadQuery, Server, InvalidResponse, NotConfigured, UnknownLabels, CorsBlocked
+        None,
+        Unreachable,
+        BlockedByBrowser,
+        Tls,
+        Unauthorized,
+        Forbidden,
+        NotFound,
+        TooHeavy,
+        RateLimited,
+        BadQuery,
+        Server,
+        InvalidResponse,
+        NotConfigured,
+        UnknownLabels,
+        CorsBlocked
     };
     Q_ENUM(Kind)
 
@@ -50,8 +64,7 @@ public:
 
     // `environmentName` and `host` personalise the message ("… for PROD",
     // "cannot reach grafana.example").
-    static ErrorInfo from(const RequestError& error, const QString& environmentName = {},
-                          const QString& host = {});
+    static ErrorInfo from(const RequestError& error, const QString& environmentName = {}, const QString& host = {});
 };
 
 // Exposes ErrorInfo's enums to QML as `ErrorInfo.Retry`, `ErrorInfo.Unauthorized`…
@@ -60,9 +73,9 @@ namespace ErrorInfoForeign {
 Q_NAMESPACE
 QML_NAMED_ELEMENT(ErrorInfo)
 QML_FOREIGN_NAMESPACE(lv::ErrorInfo)
-}
+}   // namespace ErrorInfoForeign
 
 // Snippet for whoever runs the Grafana reverse proxy (CORS for the PWA).
 QString corsHintForDevOps(const QString& pwaOrigin);
 
-} // namespace lv
+}   // namespace lv

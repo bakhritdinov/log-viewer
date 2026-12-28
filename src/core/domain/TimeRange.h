@@ -9,11 +9,13 @@ namespace lv {
 
 // The period a search covers. Relative ranges ("last 1 hour", "today") are
 // resolved against a caller-supplied `now`, so the type itself is pure.
-class TimeRange {
+class TimeRange
+{
 public:
     enum class Kind { Relative, Today, Yesterday, Absolute };
 
-    struct Window {
+    struct Window
+    {
         QDateTime from;
         QDateTime to;
         qint64 seconds() const { return from.secsTo(to); }
@@ -53,4 +55,4 @@ private:
     QDateTime m_to;
 };
 
-} // namespace lv
+}   // namespace lv

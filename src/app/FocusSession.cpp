@@ -5,7 +5,8 @@
 namespace lv {
 
 FocusSession::FocusSession(Session& session, QObject* parent)
-    : QObject(parent), m_session(session),
+    : QObject(parent),
+      m_session(session),
       m_loader(std::make_unique<ChainedLoader>(session.services().http(), session.services().parser(), m_store,
                                                session.services().classifyOptions(), session.services().clock())),
       m_logs(new LogListModel(&m_store, this))
@@ -63,8 +64,10 @@ void FocusSession::setWindowSeconds(int seconds)
     seconds = std::max(1, seconds);
     if (m_seconds == seconds) return;
     m_seconds = seconds;
-    if (m_mode != Mode::None) load();
-    else emit changed();
+    if (m_mode != Mode::None)
+        load();
+    else
+        emit changed();
 }
 
 void FocusSession::load()
@@ -72,8 +75,8 @@ void FocusSession::load()
     m_error = {};
     m_anchorRow = -1;
     const SearchSpec base = m_session.currentSpec();
-    const FocusRequest req = m_mode == Mode::Trace ? traceRequest(base, m_anchor)
-                                                   : contextRequest(base, m_anchor, m_seconds);
+    const FocusRequest req =
+        m_mode == Mode::Trace ? traceRequest(base, m_anchor) : contextRequest(base, m_anchor, m_seconds);
     m_range = req.range;
     m_logs->setOldestFirst(m_mode == Mode::Trace);   // a trace reads top-down
     m_session.resolveConnection([this, req](const Connection& c) {
@@ -113,8 +116,8 @@ void FocusSession::close()
 void FocusSession::openAsSearch()
 {
     if (m_mode == Mode::None) return;
-    const QString text = m_mode == Mode::Trace ? FieldFilter{ QStringLiteral("trace_id"), traceId() }.toText()
-                                               : QString();
+    const QString text =
+        m_mode == Mode::Trace ? FieldFilter{ QStringLiteral("trace_id"), traceId() }.toText() : QString();
     const TimeRange range = m_range;
     close();
     m_session.setSearchText(text);
@@ -123,14 +126,10 @@ void FocusSession::openAsSearch()
 
 QString FocusSession::anchorTimeText() const
 {
-    return m_mode == Mode::None ? QString()
-                                : m_anchor.timestamp.toLocalTime().toString(QStringLiteral("HH:mm:ss.zzz"));
+    return m_mode == Mode::None ? QString() : m_anchor.timestamp.toLocalTime().toString(QStringLiteral("HH:mm:ss.zzz"));
 }
 
-QString FocusSession::traceId() const
-{
-    return traceIdOf(m_anchor);
-}
+QString FocusSession::traceId() const { return traceIdOf(m_anchor); }
 
 QString FocusSession::windowText() const
 {
@@ -139,4 +138,4 @@ QString FocusSession::windowText() const
     return QStringLiteral("%1 → %2").arg(fmt(m_range.absoluteFrom()), fmt(m_range.absoluteTo()));
 }
 
-} // namespace lv
+}   // namespace lv

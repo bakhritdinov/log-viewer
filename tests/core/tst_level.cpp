@@ -6,7 +6,8 @@ using namespace lv;
 
 Q_DECLARE_METATYPE(lv::Level)
 
-class TestLevel : public QObject {
+class TestLevel : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -14,14 +15,13 @@ private slots:
     {
         QTest::addColumn<QString>("raw");
         QTest::addColumn<Level>("expected");
-        for (const char* s : { "err", "ERROR", "Fatal", "crit", "critical", "panic", "alert", "EMERG", "emergency", "severe" })
+        for (const char* s :
+             { "err", "ERROR", "Fatal", "crit", "critical", "panic", "alert", "EMERG", "emergency", "severe" })
             QTest::newRow(s) << QString::fromLatin1(s) << Level::Error;
-        for (const char* s : { "warn", "WARNING" })
-            QTest::newRow(s) << QString::fromLatin1(s) << Level::Warn;
+        for (const char* s : { "warn", "WARNING" }) QTest::newRow(s) << QString::fromLatin1(s) << Level::Warn;
         for (const char* s : { "info", "Notice", "information" })
             QTest::newRow(s) << QString::fromLatin1(s) << Level::Info;
-        for (const char* s : { "debug", "DBG" })
-            QTest::newRow(s) << QString::fromLatin1(s) << Level::Debug;
+        for (const char* s : { "debug", "DBG" }) QTest::newRow(s) << QString::fromLatin1(s) << Level::Debug;
         QTest::newRow("trace") << "trace" << Level::Trace;
         QTest::newRow("padded") << "  warn \t" << Level::Warn;
         QTest::newRow("unknown") << "verbose" << Level::Unknown;

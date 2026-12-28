@@ -10,7 +10,6 @@ namespace lv {
 
 namespace {
 
-
 Environment::Auth toCore(EnvironmentEditor::Auth a)
 {
     switch (a) {
@@ -31,22 +30,25 @@ EnvironmentEditor::Auth fromCore(Environment::Auth a)
     return EnvironmentEditor::Auth::Basic;
 }
 
-} // namespace
+}   // namespace
 
 EnvironmentEditor::EnvironmentEditor(QObject* parent)
-    : EnvironmentEditor((Q_ASSERT_X(Session::instance(), "EnvironmentEditor", "no Session instance"), *Session::instance()), parent)
-{
-}
+    : EnvironmentEditor(
+          (Q_ASSERT_X(Session::instance(), "EnvironmentEditor", "no Session instance"), *Session::instance()), parent)
+{}
 
 EnvironmentEditor::EnvironmentEditor(Session& session, QObject* parent)
-    : QObject(parent), m_session(&session),
+    : QObject(parent),
+      m_session(&session),
       m_discovery(std::make_unique<LabelDiscovery>(session.services().http(), session.services().classifyOptions()))
 {
     connect(m_discovery.get(), &LabelDiscovery::finished, this, [this](const DiscoveryResult& r) {
         const int ms = int(m_testTimer.elapsed());
         setTest(TestState::Passed,
-                QCoreApplication::translate("EnvironmentEditor", "Found %n namespace(s) · labels %1 / %2 · %3 ms", nullptr, int(r.streams.size()))
-                    .arg(r.nsLabel, r.appLabel).arg(ms));
+                QCoreApplication::translate("EnvironmentEditor", "Found %n namespace(s) · labels %1 / %2 · %3 ms",
+                                            nullptr, int(r.streams.size()))
+                    .arg(r.nsLabel, r.appLabel)
+                    .arg(ms));
     });
     connect(m_discovery.get(), &LabelDiscovery::labelsFound, this, [this] {
         m_testStep = 1;
@@ -58,11 +60,12 @@ EnvironmentEditor::EnvironmentEditor(Session& session, QObject* parent)
         setTest(TestState::Failed, info.title, info);
         // In the browser: CORS or no connection? (the server is asked)
         const QString url = m_url;
-        m_session->services().refineBrowserError(e, QUrl(url), this, [this, url, kind = e.kind](const RequestError& refined) {
-            if (refined.kind == kind || url != m_url || m_testState != TestState::Failed) return;
-            const ErrorInfo better = ErrorInfo::from(refined, m_name, QUrl(m_url).host());
-            setTest(TestState::Failed, better.title, better);
-        });
+        m_session->services().refineBrowserError(
+            e, QUrl(url), this, [this, url, kind = e.kind](const RequestError& refined) {
+                if (refined.kind == kind || url != m_url || m_testState != TestState::Failed) return;
+                const ErrorInfo better = ErrorInfo::from(refined, m_name, QUrl(m_url).host());
+                setTest(TestState::Failed, better.title, better);
+            });
     });
     createNew();
 }
@@ -140,7 +143,7 @@ void EnvironmentEditor::createNew()
 
 QString EnvironmentEditor::formSnapshot() const
 {
-    return QStringList{ m_name, m_color, m_url, m_uid, m_user, m_password, m_token, QString::number(int(m_auth)),
+    return QStringList{ m_name,    m_color,   m_url, m_uid, m_user, m_password, m_token, QString::number(int(m_auth)),
                         m_nsLabel, m_appLabel }
         .join(QChar(0x1f));
 }
@@ -165,15 +168,18 @@ QString EnvironmentEditor::validationError() const
     const Environment e = toEnvironment();
     if (e.name.isEmpty()) return QCoreApplication::translate("EnvironmentEditor", "Give the environment a name.");
     if (e.nsLabel.isEmpty() != e.appLabel.isEmpty())
-        return QCoreApplication::translate("EnvironmentEditor", "Give both labels or neither (then they are found automatically).");
+        return QCoreApplication::translate("EnvironmentEditor",
+                                           "Give both labels or neither (then they are found automatically).");
     for (const Environment& other : m_session->services().environments().environments()) {
         if (other.id != e.id && other.name.compare(e.name, Qt::CaseInsensitive) == 0)
-            return QCoreApplication::translate("EnvironmentEditor", "An environment named %1 already exists.").arg(e.name);
+            return QCoreApplication::translate("EnvironmentEditor", "An environment named %1 already exists.")
+                .arg(e.name);
     }
     if (!m_url.trimmed().isEmpty()) {
         const QUrl u = e.url;
         if (!u.isValid() || (u.scheme() != u"https" && u.scheme() != u"http") || u.host().isEmpty())
-            return QCoreApplication::translate("EnvironmentEditor", "The Grafana URL must start with https:// or http://.");
+            return QCoreApplication::translate("EnvironmentEditor",
+                                               "The Grafana URL must start with https:// or http://.");
     }
     return {};
 }
@@ -183,10 +189,7 @@ bool EnvironmentEditor::canRemove() const
     return !m_isNew && m_session->services().environments().environments().size() > 1;
 }
 
-bool EnvironmentEditor::secretsSecure() const
-{
-    return m_session->services().secrets().isSecure();
-}
+bool EnvironmentEditor::secretsSecure() const { return m_session->services().secrets().isSecure(); }
 
 void EnvironmentEditor::setTest(TestState state, const QString& message, const ErrorInfo& error)
 {
@@ -237,7 +240,8 @@ bool EnvironmentEditor::save(bool makeCurrent)
     // first connected without the password just entered).
     // The editor may be gone by then (the screen closes on save): the session
     // reports a refused write.
-    struct Pending {
+    struct Pending
+    {
         int left = 2;
         bool ok = true;
     };
@@ -278,4 +282,4 @@ bool EnvironmentEditor::remove()
     return true;
 }
 
-} // namespace lv
+}   // namespace lv

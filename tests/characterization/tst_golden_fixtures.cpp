@@ -7,7 +7,8 @@
 #include <QJsonObject>
 #include <QTest>
 
-class TestGoldenFixtures : public QObject {
+class TestGoldenFixtures : public QObject
+{
     Q_OBJECT
 
 private slots:

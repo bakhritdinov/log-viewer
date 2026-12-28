@@ -18,7 +18,8 @@ class KeyValueStore;
 // English in the sources (tr/qsTr) and translated with the standard Qt
 // pipeline: lupdate → i18n/logviewer_<code>.ts → .qm compiled into the app.
 // Switching at runtime reloads the translator and retranslates QML.
-class Language : public QObject {
+class Language : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
@@ -63,4 +64,4 @@ private:
     QPointer<QQmlEngine> m_engine;
 };
 
-} // namespace lv
+}   // namespace lv

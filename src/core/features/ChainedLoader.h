@@ -15,7 +15,8 @@
 namespace lv {
 
 // What to search, independent of when.
-struct SearchSpec {
+struct SearchSpec
+{
     Connection connection;
     StreamSelector stream;
     Query query;
@@ -29,7 +30,8 @@ Clock systemClock();
 // walking back until the range is exhausted or the soft cap is reached. The
 // window is fixed when the load starts; each batch asks for `_time:[from, oldest]`
 // so nothing is skipped, and overlap is removed by the store.
-class ChainedLoader : public QObject {
+class ChainedLoader : public QObject
+{
     Q_OBJECT
 public:
     // Soft cap step: a fresh load stops after this many entries; loadMore()
@@ -39,8 +41,8 @@ public:
     void setStep(int step) { m_step = step > 0 ? step : kStep; }
     int step() const { return m_step; }
 
-    ChainedLoader(HttpClient& http, ParseExecutor& parser, LogStore& store,
-                  ClassifyOptions options = {}, Clock clock = systemClock(), QObject* parent = nullptr);
+    ChainedLoader(HttpClient& http, ParseExecutor& parser, LogStore& store, ClassifyOptions options = {},
+                  Clock clock = systemClock(), QObject* parent = nullptr);
     ~ChainedLoader() override;
 
     // Clears the store and loads `range` from its newest end. With
@@ -84,15 +86,16 @@ private:
 
     SearchSpec m_spec;
     TimeRange::Window m_window;
-    QDateTime m_cursor;        // upper bound of the next batch (inclusive)
+    QDateTime m_cursor;   // upper bound of the next batch (inclusive)
     int m_cap = kStep;
     bool m_loading = false;
     bool m_hasMore = false;
     bool m_stopped = false;
-    quint64 m_generation = 0;  // bumps on start/stop; stale results are dropped
+    quint64 m_generation = 0;   // bumps on start/stop; stale results are dropped
 
     // The load a keepShown start replaces, until its first batch arrives.
-    struct Shown {
+    struct Shown
+    {
         TimeRange::Window window;
         QDateTime cursor;
         int cap = kStep;
@@ -103,4 +106,4 @@ private:
     QPointer<HttpCall> m_call;
 };
 
-} // namespace lv
+}   // namespace lv

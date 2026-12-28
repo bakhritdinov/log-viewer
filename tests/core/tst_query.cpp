@@ -9,12 +9,13 @@ using namespace lv;
 namespace {
 QueryTerm word(const QString& w) { return { QueryTerm::Kind::Word, w, {} }; }
 QueryTerm filter(FieldFilter f) { return { QueryTerm::Kind::Filter, {}, std::move(f) }; }
-} // namespace
+}   // namespace
 
 Q_DECLARE_METATYPE(lv::FieldFilter)
 Q_DECLARE_METATYPE(lv::QueryTerm)
 
-class TestQuery : public QObject {
+class TestQuery : public QObject
+{
     Q_OBJECT
 
 private slots:

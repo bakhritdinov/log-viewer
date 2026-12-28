@@ -30,9 +30,10 @@ QStringList values(const QList<Suggestion>& s)
     return out;
 }
 
-} // namespace
+}   // namespace
 
-class TestSuggestions : public QObject {
+class TestSuggestions : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -97,10 +98,7 @@ private slots:
         QVERIFY(suggest(u"serv", {}).isEmpty());
     }
 
-    void respectsLimit()
-    {
-        QCOMPARE(suggest(u"service:", facets(), 2).size(), 2);
-    }
+    void respectsLimit() { QCOMPARE(suggest(u"service:", facets(), 2).size(), 2); }
 };
 
 QTEST_GUILESS_MAIN(TestSuggestions)

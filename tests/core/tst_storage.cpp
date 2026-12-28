@@ -8,7 +8,8 @@
 
 using namespace lv;
 
-class TestStorage : public QObject {
+class TestStorage : public QObject
+{
     Q_OBJECT
 
 private slots:
@@ -57,10 +58,10 @@ private slots:
         EnvironmentsStore envs(kv);
         envs.setCurrent("prod");
         QVERIFY(envs.remove("prod"));
-        QCOMPARE(envs.current().id, "dev");     // current moves away from a removed env
-        QVERIFY(!envs.remove("dev"));           // the last one stays
+        QCOMPARE(envs.current().id, "dev");   // current moves away from a removed env
+        QVERIFY(!envs.remove("dev"));         // the last one stays
         QVERIFY(!envs.remove("nope"));
-        envs.setCurrent("nope");                 // unknown ids are ignored
+        envs.setCurrent("nope");   // unknown ids are ignored
         QCOMPARE(envs.currentId(), "dev");
     }
 
@@ -123,7 +124,7 @@ private slots:
         SearchHistory h(kv);
         h.add("a");
         h.add("  b ");
-        h.add("a");      // moves to front
+        h.add("a");   // moves to front
         h.add("");
         h.add("*");
         QCOMPARE(h.items(), (QStringList{ "a", "b" }));
