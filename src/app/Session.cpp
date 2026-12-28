@@ -42,9 +42,9 @@ Session::Session(AppServices& services, QObject* parent)
       m_facets(new MapListModel(presenters::facetRoles(), this)),
       m_patterns(new MapListModel(presenters::patternRoles(), this)),
       m_saved(new MapListModel(presenters::savedQueryRoles(), this)),
-      m_logs(new LogListModel(&m_store, this))
+      m_logs(new LogListModel(&m_store, this)),
+      m_prefs(new Preferences(services.settings(), this))
 {
-    m_prefs = new Preferences(services.settings(), this);
     m_logs->setPreferences(m_prefs);
     connect(m_prefs, &Preferences::changed, this, &Session::prefsChanged);
     connect(m_prefs, &Preferences::changed, this, &Session::selectionChanged);   // the details' time text
@@ -98,7 +98,7 @@ Session* Session::create(QQmlEngine*, QJSEngine* engine)
 
 // ── connection / discovery ──────────────────────────────────────────────────
 
-void Session::resolveConnection(std::function<void(const Connection&)> done)
+void Session::resolveConnection(const std::function<void(const Connection&)>& done)
 {
     if (m_connection) {
         done(*m_connection);
@@ -976,7 +976,7 @@ void Session::refreshRecent()
 {
     QList<QVariantMap> rows;
     const QJsonArray list = QJsonDocument::fromJson(m_services.settings().value(kRecentKey).toByteArray()).array();
-    for (const QJsonValue& v : list) {
+    for (const auto& v : list) {
         const QJsonObject o = v.toObject();
         const auto env = m_services.environments().find(o.value("env").toString());
         if (!env) continue;

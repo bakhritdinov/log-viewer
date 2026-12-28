@@ -210,7 +210,7 @@ void UpdateService::pickAssetForPlatform(const QJsonArray& assets, QString& outN
     outUrl.clear();
 
     auto matchSuffix = [&](const QString& suffix) {
-        for (const QJsonValue& v : assets) {
+        for (const auto& v : assets) {
             QJsonObject o = v.toObject();
             const QString name = o.value("name").toString();
             if (name.endsWith(suffix, Qt::CaseInsensitive)) {

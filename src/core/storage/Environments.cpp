@@ -98,7 +98,7 @@ QList<Environment> EnvironmentsStore::defaults()
 EnvironmentsStore::EnvironmentsStore(KeyValueStore& store) : m_store(store)
 {
     const QJsonArray arr = QJsonDocument::fromJson(m_store.value(kListKey).toByteArray()).array();
-    for (const QJsonValue& v : arr) {
+    for (const auto& v : arr) {
         const Environment e = fromJson(v.toObject());
         if (!e.id.isEmpty()) m_list.append(e);
     }

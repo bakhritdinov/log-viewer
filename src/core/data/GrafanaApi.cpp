@@ -117,7 +117,7 @@ ParsedLogs parseLogsResponse(const QByteArray& body)
     const Frames f = framesOf(body);
     ParsedLogs out;
     out.error = f.error;
-    for (const QJsonValue& frameRef : f.frames) {
+    for (const auto& frameRef : f.frames) {
         const QJsonObject frame = frameRef.toObject();
         const QJsonArray fields = frame.value("schema").toObject().value("fields").toArray();
         const QJsonArray values = frame.value("data").toObject().value("values").toArray();
@@ -170,14 +170,14 @@ DiscoveryResult parseDiscoveryResponse(const QByteArray& body)
     DiscoveryResult out;
     out.error = f.error;
     QSet<QString> seen;
-    for (const QJsonValue& frameRef : f.frames) {
+    for (const auto& frameRef : f.frames) {
         const QJsonObject frame = frameRef.toObject();
         const QJsonArray fields = frame.value("schema").toObject().value("fields").toArray();
         const QJsonArray values = frame.value("data").toObject().value("values").toArray();
         const int labelsCol = columnIndex(fields, { QLatin1StringView("labels") });
         if (labelsCol < 0 || labelsCol >= values.size()) continue;
 
-        for (const QJsonValue& lRef : values.at(labelsCol).toArray()) {
+        for (const auto& lRef : values.at(labelsCol).toArray()) {
             const QJsonObject labels = lRef.toObject();
             for (auto it = labels.begin(); it != labels.end(); ++it) seen.insert(it.key());
             if (out.nsLabel.isEmpty()) {
@@ -209,7 +209,7 @@ int mergeStreamPairs(const QByteArray& body, const QString& nsLabel, const QStri
 {
     const Frames f = framesOf(body);
     int added = 0;
-    for (const QJsonValue& frameRef : f.frames) {
+    for (const auto& frameRef : f.frames) {
         const QJsonObject frame = frameRef.toObject();
         const QJsonArray fields = frame.value("schema").toObject().value("fields").toArray();
         const QJsonArray values = frame.value("data").toObject().value("values").toArray();

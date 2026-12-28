@@ -309,7 +309,7 @@ public:
     // For FocusSession / LiveSession.
     AppServices& services() const { return m_services; }
     SearchSpec currentSpec() const;
-    void resolveConnection(std::function<void(const Connection&)> done);
+    void resolveConnection(const std::function<void(const Connection&)>& done);
 
 signals:
     void prefsChanged();

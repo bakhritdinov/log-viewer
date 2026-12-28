@@ -99,7 +99,7 @@ void ChainedLoader::onResponse(quint64 generation, const HttpResponse& r)
         emit failed(e);
         return;
     }
-    m_parser.parseLogs(r.body, this, [this, generation](ParsedLogs parsed) { onParsed(generation, parsed); });
+    m_parser.parseLogs(r.body, this, [this, generation](const ParsedLogs& parsed) { onParsed(generation, parsed); });
 }
 
 void ChainedLoader::onParsed(quint64 generation, const ParsedLogs& parsed)

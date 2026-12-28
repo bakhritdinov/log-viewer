@@ -16,7 +16,7 @@ class KeychainSecretStore : public QObject, public SecretStore
 {
     Q_OBJECT
 public:
-    KeychainSecretStore(KeyValueStore& settings, const QString& service, QObject* parent = nullptr);
+    KeychainSecretStore(KeyValueStore& settings, QString service, QObject* parent = nullptr);
 
     void read(const QString& key, ReadCallback done) override;
     void write(const QString& key, const QString& value, DoneCallback done) override;

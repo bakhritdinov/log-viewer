@@ -31,9 +31,9 @@ Rectangle {
     // The app was left (phone locked, another app): pause, and say how many
     // came meanwhile on return.
     Connections {
-        target: Qt.application
+        target: Application
         function onStateChanged() {
-            if (Qt.application.state !== Qt.ApplicationActive && root.live.running && !root.live.paused) root.pause("away")
+            if (Application.state !== Qt.ApplicationActive && root.live.running && !root.live.paused) root.pause("away")
         }
     }
 
@@ -310,7 +310,7 @@ Rectangle {
                 anchors.rightMargin: 14
                 spacing: 8
                 Rectangle {
-                    width: 8; height: 8; radius: 4
+                    implicitWidth: 8; implicitHeight: 8; radius: 4
                     color: root.live.failing ? Theme.danger : root.live.paused ? Theme.warn : Theme.success
                 }
                 Text {

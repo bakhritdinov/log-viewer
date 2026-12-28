@@ -14,16 +14,16 @@ class ErrorInfo
 {
     Q_GADGET
     QML_VALUE_TYPE(errorInfo)
-    Q_PROPERTY(bool active READ isActive)
-    Q_PROPERTY(Kind kind MEMBER kind)
-    Q_PROPERTY(QString title MEMBER title)
-    Q_PROPERTY(QString message MEMBER message)
-    Q_PROPERTY(QString detail MEMBER detail)
-    Q_PROPERTY(int httpStatus MEMBER httpStatus)
-    Q_PROPERTY(Action primaryAction MEMBER primaryAction)
-    Q_PROPERTY(QString primaryLabel MEMBER primaryLabel)
-    Q_PROPERTY(Action secondaryAction MEMBER secondaryAction)
-    Q_PROPERTY(QString secondaryLabel MEMBER secondaryLabel)
+    Q_PROPERTY(bool active READ isActive CONSTANT)
+    Q_PROPERTY(Kind kind MEMBER kind CONSTANT)
+    Q_PROPERTY(QString title MEMBER title CONSTANT)
+    Q_PROPERTY(QString message MEMBER message CONSTANT)
+    Q_PROPERTY(QString detail MEMBER detail CONSTANT)
+    Q_PROPERTY(int httpStatus MEMBER httpStatus CONSTANT)
+    Q_PROPERTY(Action primaryAction MEMBER primaryAction CONSTANT)
+    Q_PROPERTY(QString primaryLabel MEMBER primaryLabel CONSTANT)
+    Q_PROPERTY(Action secondaryAction MEMBER secondaryAction CONSTANT)
+    Q_PROPERTY(QString secondaryLabel MEMBER secondaryLabel CONSTANT)
 
 public:
     enum class Kind {

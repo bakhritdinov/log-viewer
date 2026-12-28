@@ -5,12 +5,12 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 
-#include "app/DeviceBridge.h"
 #include "app/LiveSession.h"
-#include "app/LogListModel.h"
 #include "app/Session.h"
 
 #ifdef Q_OS_WASM
+#include "app/DeviceBridge.h"
+#include "app/LogListModel.h"
 #include <QHash>
 #include <QMetaObject>
 #include <emscripten/bind.h>

@@ -90,7 +90,7 @@ void FocusSession::load()
 
 void FocusSession::locateAnchor()
 {
-    const qint64 key = entryKey(m_anchor);
+    const quint64 key = entryKey(m_anchor);
     for (int row = 0; row < m_logs->rowCount(); ++row) {
         if (entryKey(*m_logs->entryAt(row)) != key) continue;
         if (m_anchorRow != row) {

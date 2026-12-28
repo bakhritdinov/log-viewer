@@ -24,7 +24,7 @@ void AppServices::reloadStores()
     m_selection = std::make_unique<SelectionMemory>(m_settings);
 }
 
-void runLegacyMigration(AppServices& services, std::function<void(bool ok)> done)
+void runLegacyMigration(AppServices& services, const std::function<void(bool ok)>& done)
 {
     const LegacyMigration plan = planLegacyMigration(services.settings());
     if (!plan.needed) {

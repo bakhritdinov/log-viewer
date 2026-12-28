@@ -15,8 +15,8 @@ bool keychainMissing(QKeychain::Error error)
 
 }   // namespace
 
-KeychainSecretStore::KeychainSecretStore(KeyValueStore& settings, const QString& service, QObject* parent)
-    : QObject(parent), m_service(service), m_fallback(settings)
+KeychainSecretStore::KeychainSecretStore(KeyValueStore& settings, QString service, QObject* parent)
+    : QObject(parent), m_service(std::move(service)), m_fallback(settings)
 {}
 
 void KeychainSecretStore::read(const QString& key, ReadCallback done)

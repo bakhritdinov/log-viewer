@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import LogViewer.Ui
 
 // First run: nothing is connected yet.

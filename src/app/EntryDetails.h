@@ -14,16 +14,16 @@ class EntryDetails
 {
     Q_GADGET
     QML_VALUE_TYPE(entryDetails)
-    Q_PROPERTY(bool valid MEMBER valid)
-    Q_PROPERTY(qint64 timeMs MEMBER timeMs)
-    Q_PROPERTY(QString dateTimeText MEMBER dateTimeText)
-    Q_PROPERTY(QString level MEMBER level)
-    Q_PROPERTY(QString message MEMBER message)
-    Q_PROPERTY(bool isJson MEMBER isJson)
-    Q_PROPERTY(QString prettyMessage MEMBER prettyMessage)
+    Q_PROPERTY(bool valid MEMBER valid CONSTANT)
+    Q_PROPERTY(qint64 timeMs MEMBER timeMs CONSTANT)
+    Q_PROPERTY(QString dateTimeText MEMBER dateTimeText CONSTANT)
+    Q_PROPERTY(QString level MEMBER level CONSTANT)
+    Q_PROPERTY(QString message MEMBER message CONSTANT)
+    Q_PROPERTY(bool isJson MEMBER isJson CONSTANT)
+    Q_PROPERTY(QString prettyMessage MEMBER prettyMessage CONSTANT)
     Q_PROPERTY(QString rawJson MEMBER rawJson)   // { timestamp, message, fields } as in 2.8
-    Q_PROPERTY(QVariantList fields MEMBER fields)
-    Q_PROPERTY(QString traceId MEMBER traceId)
+    Q_PROPERTY(QVariantList fields MEMBER fields CONSTANT)
+    Q_PROPERTY(QString traceId MEMBER traceId CONSTANT)
 
 public:
     bool valid = false;

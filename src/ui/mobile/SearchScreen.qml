@@ -418,7 +418,7 @@ Popup {
         // keyboard screen, and Find.
         Rectangle {
             Layout.fillWidth: true
-            Layout.bottomMargin: Qt.inputMethod.visible ? Qt.inputMethod.keyboardRectangle.height : 0
+            Layout.bottomMargin: Qt.inputMethod.visible ? Qt.inputMethod.keyboardRectangle.height : 0   // qmllint disable missing-property
             implicitHeight: 52
             color: Theme.surface
             Rectangle { anchors.left: parent.left; anchors.right: parent.right; height: 1; color: Theme.border }

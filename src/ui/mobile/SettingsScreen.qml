@@ -95,7 +95,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Qt.inputMethod.visible ? Qt.inputMethod.keyboardRectangle.height : 0
+        anchors.bottomMargin: Qt.inputMethod.visible ? Qt.inputMethod.keyboardRectangle.height : 0   // qmllint disable missing-property
         visible: footerSlot.children.length > 0
         height: footerSlot.implicitHeight + 24
         color: Theme.surface

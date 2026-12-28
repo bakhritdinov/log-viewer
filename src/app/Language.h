@@ -45,7 +45,7 @@ public:
     // Installs the translator for `code` (unknown codes fall back to the
     // default), sets the default QLocale, persists the choice and
     // retranslates the attached engine.
-    void setCode(const QString& code);
+    void setCode(const QString& requested);
 
     // Applies the stored (or default) language; call before loading QML.
     void apply();

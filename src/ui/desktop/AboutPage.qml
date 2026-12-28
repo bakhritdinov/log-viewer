@@ -1,5 +1,6 @@
 import QtQuick
-import QtQuick.Controls.Basic
+// ApplicationWindow (attached) below; qmllint misses that use.
+import QtQuick.Controls.Basic   // qmllint disable unused-imports
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import LogViewer.App
@@ -49,10 +50,10 @@ ColumnLayout {
         // The update, in whatever state it is.
         Rectangle {
             id: update
-            readonly property string state: Updates.state
-            readonly property color tint: state === "available" || state === "downloading" ? Theme.accent
-                                        : state === "ready" ? Theme.success
-                                        : state === "failed" ? Theme.warn : Theme.border
+            readonly property string updateState: Updates.state
+            readonly property color tint: updateState === "available" || updateState === "downloading" ? Theme.accent
+                                        : updateState === "ready" ? Theme.success
+                                        : updateState === "failed" ? Theme.warn : Theme.border
             Layout.fillWidth: true
             implicitHeight: updateRow.implicitHeight + 24
             radius: Theme.radiusLg - 2
@@ -79,22 +80,22 @@ ColumnLayout {
                     implicitHeight: size
                     Icon {
                         anchors.fill: parent
-                        visible: update.state !== "checking"
-                        name: update.state === "uptodate" ? "check"
-                            : update.state === "ready" ? "refresh"
-                            : update.state === "failed" ? "warning" : "download"
+                        visible: update.updateState !== "checking"
+                        name: update.updateState === "uptodate" ? "check"
+                            : update.updateState === "ready" ? "refresh"
+                            : update.updateState === "failed" ? "warning" : "download"
                         size: updateIcon.size
-                        color: update.state === "uptodate" || update.state === "ready" ? Theme.success
-                             : update.state === "failed" ? Theme.warn : Theme.accent
+                        color: update.updateState === "uptodate" || update.updateState === "ready" ? Theme.success
+                             : update.updateState === "failed" ? Theme.warn : Theme.accent
                     }
                     Icon {
                         anchors.fill: parent
-                        visible: update.state === "checking"
+                        visible: update.updateState === "checking"
                         name: "refresh"
                         size: updateIcon.size
                         color: Theme.accent
                         RotationAnimator on rotation {
-                            running: update.state === "checking"
+                            running: update.updateState === "checking"
                             loops: Animation.Infinite
                             from: 0; to: 360; duration: 900
                         }
@@ -111,7 +112,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         text: {
-                            switch (update.state) {
+                            switch (update.updateState) {
                             case "checking": return qsTr("Checking for updates…")
                             case "uptodate": return Updates.lastCheckText !== ""
                                                     ? qsTr("You have the latest version · checked %1").arg(Updates.lastCheckText)
@@ -132,7 +133,7 @@ ColumnLayout {
                     }
                     Text {
                         Layout.fillWidth: true
-                        visible: update.state === "available" && Updates.releaseNotes !== ""
+                        visible: update.updateState === "available" && Updates.releaseNotes !== ""
                         text: Updates.releaseNotes
                         wrapMode: Text.Wrap
                         maximumLineCount: 3
@@ -143,7 +144,7 @@ ColumnLayout {
                     }
                     Rectangle {
                         Layout.fillWidth: true
-                        visible: update.state === "downloading"
+                        visible: update.updateState === "downloading"
                         implicitHeight: 4
                         radius: 2
                         color: Theme.subtle
@@ -157,26 +158,26 @@ ColumnLayout {
                 }
                 AppButton {
                     Layout.alignment: Qt.AlignTop
-                    visible: update.state === "idle" || update.state === "uptodate" || update.state === "failed"
-                    text: update.state === "idle" ? qsTr("Check for updates") : update.state === "failed" ? qsTr("Retry") : qsTr("Check again")
+                    visible: update.updateState === "idle" || update.updateState === "uptodate" || update.updateState === "failed"
+                    text: update.updateState === "idle" ? qsTr("Check for updates") : update.updateState === "failed" ? qsTr("Retry") : qsTr("Check again")
                     onClicked: Updates.forceCheck()
                 }
                 AppButton {
                     Layout.alignment: Qt.AlignTop
-                    visible: update.state === "available"
+                    visible: update.updateState === "available"
                     variant: "primary"
                     text: Updates.canInstallInPlace ? qsTr("Download and install") : qsTr("Open the release page")
                     onClicked: Updates.canInstallInPlace ? Updates.downloadUpdate() : Updates.openReleasePage()
                 }
                 AppButton {
                     Layout.alignment: Qt.AlignTop
-                    visible: update.state === "downloading"
+                    visible: update.updateState === "downloading"
                     text: qsTr("Cancel")
                     onClicked: Updates.cancel()
                 }
                 AppButton {
                     Layout.alignment: Qt.AlignTop
-                    visible: update.state === "ready"
+                    visible: update.updateState === "ready"
                     variant: "primary"
                     text: qsTr("Restart")
                     onClicked: Updates.installAndRestart()

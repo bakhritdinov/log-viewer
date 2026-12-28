@@ -27,7 +27,7 @@ TimeRange decodeTimeRange(const QString& text)
                                                QDateTime::fromMSecsSinceEpoch(parts[2].toLongLong(), QTimeZone::UTC));
             if (r) return *r;
         }
-        return TimeRange();
+        return {};
     }
     return TimeRange::fromKey(text);
 }
@@ -40,7 +40,7 @@ const QString kSavedKey = QStringLiteral("savedQueries/list");
 QList<SavedQuery> parseSaved(const QJsonArray& arr)
 {
     QList<SavedQuery> list;
-    for (const QJsonValue& v : arr) {
+    for (const auto& v : arr) {
         const QJsonObject o = v.toObject();
         SavedQuery q;
         q.id = o.value("id").toString();

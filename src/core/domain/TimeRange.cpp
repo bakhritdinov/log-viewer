@@ -24,6 +24,7 @@ TimeRange TimeRange::fromKey(QStringView key)
         case 'm': return relative(n * 60);
         case 'h': return relative(n * 3600);
         case 'd': return relative(n * 86400);
+        default: break;
     }
     return relative(3600);
 }

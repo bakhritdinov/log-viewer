@@ -77,7 +77,7 @@ void LiveTail::onResponse(quint64 generation, const HttpResponse& r)
         if (e.kind != RequestError::Kind::Cancelled) fail(e);
         return;
     }
-    m_parser.parseLogs(r.body, this, [this, generation](ParsedLogs p) { onParsed(generation, p); });
+    m_parser.parseLogs(r.body, this, [this, generation](const ParsedLogs& p) { onParsed(generation, p); });
 }
 
 void LiveTail::onParsed(quint64 generation, const ParsedLogs& parsed)

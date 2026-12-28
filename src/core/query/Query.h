@@ -44,7 +44,7 @@ public:
     static Query parse(QStringView text);
     // Parses one part ("field:value" or a word). An empty or "*" part yields a
     // Word term with empty text, meaning "no condition".
-    static QueryTerm parseTerm(QStringView part);
+    static QueryTerm parseTerm(QStringView raw);
 
     // By reference on lvalues; by value on temporaries, so
     // `for (auto& t : Query::parse(text).terms())` cannot dangle.

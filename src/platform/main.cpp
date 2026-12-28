@@ -10,11 +10,15 @@
 #include "WebShell.h"
 #include "app/AppServices.h"
 #include "app/Language.h"
-#include "app/Preferences.h"
 #include "app/Session.h"
 #include "app/UpdateService.h"
+#ifdef LOGVIEWER_UI_PHONE
+#include "app/Preferences.h"
+#endif
 #ifdef LOGVIEWER_KEYCHAIN
 #include "KeychainSecretStore.h"
+#else
+#include "core/storage/SecretStore.h"
 #endif
 #ifdef LOGVIEWER_DESKTOP_LINKS
 #include "LinkHandler.h"
@@ -22,7 +26,6 @@
 #include "core/data/QtHttpClient.h"
 #include "core/data/RetryingHttpClient.h"
 #include "core/storage/KeyValueStore.h"
-#include "core/storage/SecretStore.h"
 
 Q_IMPORT_QML_PLUGIN(LogViewer_AppPlugin)
 Q_IMPORT_QML_PLUGIN(LogViewer_UiPlugin)

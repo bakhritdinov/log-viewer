@@ -166,7 +166,7 @@ QString removeQueryTerm(QStringView text, int termIndex)
     int term = 0;
     for (const QString& part : splitQueryParts(text.trimmed())) {
         const QueryTerm t = Query::parseTerm(part);
-        const bool isTerm = !(t.kind == QueryTerm::Kind::Word && t.word.isEmpty());
+        const bool isTerm = t.kind != QueryTerm::Kind::Word || !t.word.isEmpty();
         if (isTerm && term++ == termIndex) continue;
         if (isTerm) kept << part.trimmed();
     }

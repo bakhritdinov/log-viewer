@@ -68,6 +68,6 @@ private:
 // Applies planLegacyMigration(): secrets first, and only when all of them are
 // stored are the new settings written and the legacy keys (with plaintext
 // passwords) removed. `done(true)` also when there was nothing to migrate.
-void runLegacyMigration(AppServices& services, std::function<void(bool ok)> done);
+void runLegacyMigration(AppServices& services, const std::function<void(bool ok)>& done);
 
 }   // namespace lv

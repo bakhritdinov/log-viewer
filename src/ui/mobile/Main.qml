@@ -93,7 +93,7 @@ ApplicationWindow {
             settingsAlert: Session.needsSetup || (Session.hasError && Session.error.kind === ErrorInfo.Unreachable)
             onPicked: index => {
                 if (index === window.section && index === 0) logsPage.scrollToTop()   // second tap: to the top
-                if (index === window.section && index === 2) settingsPage.item?.popToRoot()
+                if (index === window.section && index === 2) settingsPage.item?.popToRoot()   // qmllint disable missing-property
                 window.section = index
             }
         }
@@ -123,16 +123,16 @@ ApplicationWindow {
         id: savedSheet
         sourceComponent: SavedQuerySheet {
             onNotice: (text, actionText, action) => window.notify(text, actionText, action)
-            onRan: searchScreen.item?.close()
+            onRan: searchScreen.item?.close()   // qmllint disable missing-property
             onRenameRequested: id => saveSheet.get().openRenaming(id)
         }
     }
     // An entry, the view around it, and an entry of that view.
     function backToFeed() {
-        focusDetails.item?.close()
+        focusDetails.item?.close()   // qmllint disable missing-property
         if (Session.focus.active) Session.focus.close()
-        focusScreen.item?.close()
-        details.item?.close()
+        focusScreen.item?.close()   // qmllint disable missing-property
+        details.item?.close()   // qmllint disable missing-property
         window.section = 0
     }
     Lazy {
@@ -151,7 +151,7 @@ ApplicationWindow {
         id: focusScreen
         sourceComponent: FocusScreen {
             onEntryRequested: row => focusDetails.get().show(Session.focus.logs, row)
-            onSearchOpened: { focusDetails.item?.close(); details.item?.close(); window.section = 0 }
+            onSearchOpened: { focusDetails.item?.close(); details.item?.close(); window.section = 0 }   // qmllint disable missing-property
         }
     }
     Lazy {

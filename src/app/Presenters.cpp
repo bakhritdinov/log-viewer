@@ -151,7 +151,7 @@ QList<QVariantMap> facetRows(const FieldValueCounts& facets, const QString& filt
                                       { "excluded", excluded } };
         }
         // A value search opens the fields where it found something.
-        const bool open = expanded.contains(field) || (!filter.isEmpty() && !(fieldMatches && !twoD));
+        const bool open = expanded.contains(field) || (!filter.isEmpty() && (!fieldMatches || twoD));
         rows << QVariantMap{ { "field", field },
                              { "distinct", int(counts.size()) },
                              { "total", total },

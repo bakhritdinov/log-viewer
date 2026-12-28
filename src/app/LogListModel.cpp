@@ -57,6 +57,7 @@ QVariant LogListModel::data(const QModelIndex& index, int role) const
         case TraceIdRole: return traceIdOf(e);
         case OneLineRole: return presenters::oneLine(presenters::listMessage(e.message));
         case MoreLinesRole: return presenters::moreLines(presenters::listMessage(e.message));
+        default: break;
     }
     return {};
 }
