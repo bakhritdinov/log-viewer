@@ -7,12 +7,8 @@
 
 namespace lv {
 
-namespace {
-
 HttpResponse::Failure failureOf(QNetworkReply::NetworkError e, int httpStatus)
 {
-    // Any HTTP status means the server answered: 4xx/5xx are responses, not
-    // transport failures (callers classify them by status).
     if (httpStatus > 0 && e != QNetworkReply::OperationCanceledError && e != QNetworkReply::TimeoutError)
         return HttpResponse::Failure::None;
     switch (e) {
@@ -26,6 +22,8 @@ HttpResponse::Failure failureOf(QNetworkReply::NetworkError e, int httpStatus)
         default: return HttpResponse::Failure::Other;
     }
 }
+
+namespace {
 
 class QtHttpCall : public HttpCall {
 public:

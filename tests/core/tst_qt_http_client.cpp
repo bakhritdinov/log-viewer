@@ -124,6 +124,20 @@ private slots:
         QCOMPARE(r.failure, HttpResponse::Failure::Cancelled);
     }
 
+    void failureMapping()
+    {
+        QCOMPARE(failureOf(QNetworkReply::ConnectionRefusedError, 0), HttpResponse::Failure::ConnectionRefused);
+        QCOMPARE(failureOf(QNetworkReply::HostNotFoundError, 0), HttpResponse::Failure::HostNotFound);
+        QCOMPARE(failureOf(QNetworkReply::TimeoutError, 0), HttpResponse::Failure::Timeout);
+        QCOMPARE(failureOf(QNetworkReply::OperationCanceledError, 0), HttpResponse::Failure::Cancelled);
+        QCOMPARE(failureOf(QNetworkReply::SslHandshakeFailedError, 0), HttpResponse::Failure::Tls);
+        QCOMPARE(failureOf(QNetworkReply::RemoteHostClosedError, 0), HttpResponse::Failure::RemoteClosed);
+        QCOMPARE(failureOf(QNetworkReply::UnknownNetworkError, 0), HttpResponse::Failure::Other);
+        // A status means the server answered, unless the reply was cut short.
+        QCOMPARE(failureOf(QNetworkReply::ServiceUnavailableError, 503), HttpResponse::Failure::None);
+        QCOMPARE(failureOf(QNetworkReply::OperationCanceledError, 200), HttpResponse::Failure::Cancelled);
+    }
+
     void connectionRefused()
     {
         quint16 port;
@@ -132,6 +146,14 @@ private slots:
             probe.listen(QHostAddress::LocalHost);
             port = probe.serverPort();
         }   // closed again: nothing listens on `port`
+        // Some hosts drop such connections instead of refusing them (GitHub's
+        // macos-15 runners never answer); failureMapping() covers them.
+        {
+            QTcpSocket socket;
+            socket.connectToHost(QHostAddress::LocalHost, port);
+            if (socket.waitForConnected(2000) || socket.error() != QAbstractSocket::ConnectionRefusedError)
+                QSKIP("this host does not refuse connections to a closed port");
+        }
         QtHttpClient client;
         const HttpResponse r = sendAndWait(client, { QUrl(QStringLiteral("http://127.0.0.1:%1/").arg(port)) });
         QCOMPARE(r.failure, HttpResponse::Failure::ConnectionRefused);
