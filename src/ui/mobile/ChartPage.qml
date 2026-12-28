@@ -47,7 +47,7 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 60                     // as the Logs bar: the guide below sits at the same place
+        implicitHeight: Theme.phoneBarHeight   // as the Logs bar: the guide below sits at the same place
         color: Theme.surface
         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Theme.border }
         ColumnLayout {

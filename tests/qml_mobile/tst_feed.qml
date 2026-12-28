@@ -53,6 +53,25 @@ TestCase {
         verify(byName("Окружение: " + Session.environmentName))
     }
 
+    // The header lines up (reported: "the top part is crooked"): the environment,
+    // the app and refresh on one line, one left edge, as much room above the
+    // search as under the period chip.
+    function test_03a_headerLinesUp() {
+        const at = name => { const it = H.find(window.contentItem, x => x.objectName === name && H.isShown(x)); verify(it, name); return it }
+        const box = it => { const p = it.mapToItem(window.contentItem, 0, 0); return { x: p.x, y: p.y, w: it.width, h: it.height, cy: p.y + it.height / 2 } }
+        const badge = box(at("envBadge")), title = box(at("appTitle")), refresh = box(at("refreshButton"))
+        const search = box(at("searchField")), period = box(at("periodChip")), section = box(at("searchSection"))
+        verify(Math.abs(badge.cy - title.cy) <= 1, `badge centre ${badge.cy}, title centre ${title.cy}`)
+        verify(Math.abs(refresh.cy - title.cy) <= 1, `refresh centre ${refresh.cy}, title centre ${title.cy}`)
+        compare(Math.round(badge.x), Math.round(search.x))
+        compare(Math.round(period.x), Math.round(search.x))
+        compare(Math.round(search.x), 12)
+        compare(Math.round(refresh.x + refresh.w - (refresh.w - 20) / 2), Math.round(search.x + search.w))   // the icon ends with the search
+        const above = search.y - (title.y + title.h)
+        const below = section.y + section.h - (period.y + period.h)
+        verify(Math.abs(above - below) <= 2, `above the search ${above}, under the period ${below}`)
+    }
+
     function test_04_searchRunsOnEnter() {
         const requests = harness.requestCount
         harness.scriptLogs(3)

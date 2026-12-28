@@ -112,6 +112,7 @@ Item {
 
     Rectangle {
         id: header
+        objectName: "logsHeader"
         anchors.left: parent.left
         anchors.right: parent.right
         y: -root.hideOffset
@@ -133,9 +134,11 @@ Item {
 
             // Search and the active conditions; a running line under it while loading.
             Rectangle {
+                objectName: "searchSection"
                 Layout.fillWidth: true
                 visible: !Session.needsSetup
-                implicitHeight: searchColumn.implicitHeight + 18
+                // 12 px under the chips, as much as the bar leaves over the search.
+                implicitHeight: searchColumn.implicitHeight + 12
                 color: Theme.surface
                 Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Theme.border }
                 ColumnLayout {
@@ -145,11 +148,12 @@ Item {
                     anchors.top: parent.top
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
-                    anchors.topMargin: 2
+                    anchors.topMargin: 0
                     spacing: 8
                     // The query; tapping opens the search screen, a long press saves it.
                     AbstractButton {
                         id: searchRow
+                        objectName: "searchField"
                         Layout.fillWidth: true
                         implicitHeight: 44
                         Accessible.role: Accessible.Button
@@ -217,6 +221,7 @@ Item {
                                 spacing: 6
                                 AbstractButton {
                                     id: periodChip
+                                    objectName: "periodChip"
                                     implicitHeight: 32
                                     implicitWidth: periodRow.implicitWidth + 20
                                     Accessible.name: qsTr("Period: %1").arg(Session.timeRangeLabel)
