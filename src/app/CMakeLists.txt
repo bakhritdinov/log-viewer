@@ -25,3 +25,4 @@ qt_add_qml_module(logviewer_app
 target_include_directories(logviewer_app PUBLIC ${PROJECT_SOURCE_DIR}/src)
 # Gui: QDesktopServices (release page); Network: the update check.
 target_link_libraries(logviewer_app PUBLIC logviewer_core Qt6::Qml Qt6::Gui Qt6::Network)
+lv_target_warnings(logviewer_app)

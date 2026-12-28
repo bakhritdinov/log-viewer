@@ -1,0 +1,4 @@
+# Formatting-only commits: git blame skips them (git config blame.ignoreRevsFile .git-blame-ignore-revs;
+# GitHub does so on its own).
+# style: format the C++ sources with clang-format
+a10c4d248b18c87cc9d44470e583c2bc9e634d7f

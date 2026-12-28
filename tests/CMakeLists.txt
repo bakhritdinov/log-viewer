@@ -10,6 +10,7 @@ function(logviewer_add_test name)
     cmake_parse_arguments(ARG "" "" "SOURCES;LIBS" ${ARGN})
     qt_add_executable(${name} ${ARG_SOURCES})
     target_link_libraries(${name} PRIVATE Qt6::Test ${ARG_LIBS})
+    lv_target_warnings(${name})
     target_include_directories(${name} PRIVATE ${LOGVIEWER_TESTS_DIR})
     target_compile_definitions(${name} PRIVATE
         LOGVIEWER_FIXTURES_DIR="${LOGVIEWER_FIXTURES_DIR}")

@@ -6,7 +6,10 @@ LogViewer 3: Qt 6.8 / C++20 client for Grafana's Loki / VictoriaLogs datasources
 - Build: `cmake -B build -DCMAKE_BUILD_TYPE=Debug -DLOGVIEWER_TESTS=ON && cmake --build build -j`
 - Design: `-DLOGVIEWER_UI=desktop|mobile` (default mobile for WASM / Android / iOS); one build dir per design: `build-desktop`, `build-mobile`
 - Tests: `ctest --test-dir build -j8`; one scenario: `ctest --test-dir build-mobile -R tst_ui_mobile_feed`
-- Lint, kept at zero findings: `cmake --build build --target logviewer_ui_qmllint logviewer_ui_desktop_qmllint` (or `logviewer_ui_mobile_qmllint`)
+- QML lint: `cmake --build build --target logviewer_ui_qmllint logviewer_ui_desktop_qmllint` (or `logviewer_ui_mobile_qmllint`). The targets succeed whatever qmllint prints: zero `Warning:` lines is the bar (CI fails on any)
+- C++ style: `cmake --build build --target format` (check: `format_check`); clang-format 21, as in CI. Claude's edits are formatted by a hook
+- Static analysis, after a build: `cmake --build build --target tidy` (clang-tidy, `.clang-tidy`; `pipx install clang-tidy`), `clazy` (Qt checks); both fail on any finding. Duplicates: `npx jscpd@4.0.5 --config .jscpd.json` (at most 1 %)
+- Warnings: `-DLOGVIEWER_WERROR=ON` makes the project's own warnings errors (CI); new targets get `lv_target_warnings(<target>)`
 - Translations: `cmake --build build --target update_translations` — build the modules first: lupdate silently skips a QML file it can't parse, and `-no-obsolete` then drops that file's translations
 - PWA: `<qt-wasm>/bin/qt-cmake -S . -B build-wasm -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=<qt-desktop>`, then `cmake --build build-wasm --target LogViewer` (Qt 6.8 `wasm_singlethread`, Emscripten 3.1.56). Don't start or rebuild a local web stand unless asked.
 

@@ -1,0 +1,93 @@
+name: Code quality
+
+on:
+  push:
+    branches: [master, rewrite]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  QT_VERSION: '6.8.2'
+  # The same clang-format as on the developers' machines: versions format differently.
+  CLANG_FORMAT_VERSION: '21.1.8'
+
+jobs:
+  format:
+    name: C++ formatting (clang-format)
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install clang-format
+      run: pipx install clang-format==${{ env.CLANG_FORMAT_VERSION }}
+    - name: Check
+      run: git ls-files '*.cpp' '*.h' | xargs clang-format --dry-run --Werror
+
+  duplicates:
+    name: Duplicated code (jscpd, at most 1 %)
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Check
+      run: npx -y jscpd@4.0.5 --config .jscpd.json
+
+  static:
+    name: Warnings, qmllint, clang-tidy, clazy (${{ matrix.ui }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: [desktop, mobile]
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0   # the pull request's merge base, for the changed files
+
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ninja-build libsecret-1-dev libgl1-mesa-dev libegl1-mesa-dev \
+          libxkbcommon-dev libfontconfig1-dev clang-18 clang-tidy-18 clang-tools-18 clazy
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: ${{ env.QT_VERSION }}
+        cache: true
+
+    # Clang, so that clang-tidy and clazy read the same flags the compiler did;
+    # every warning of the project's own code fails the build.
+    - name: Configure
+      run: >
+        cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DLOGVIEWER_TESTS=ON
+        -DLOGVIEWER_UI=${{ matrix.ui }} -DLOGVIEWER_WERROR=ON
+        -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 -Wno-dev
+
+    - name: Build
+      run: cmake --build build
+
+    # The lint targets succeed whatever qmllint finds: any finding fails here.
+    - name: qmllint
+      run: |
+        cmake --build build --target logviewer_ui_qmllint logviewer_ui_${{ matrix.ui }}_qmllint 2>&1 | tee qmllint.log
+        ! grep -E '^(Warning|Error):' qmllint.log
+
+    # The C++ below src/ is the same in both designs but for the design's own
+    # target, so the analysers run once, in the desktop job.
+    # A pull request: the files it changes (all of them when a header changed);
+    # a push: everything.
+    - name: clang-tidy
+      if: matrix.ui == 'desktop'
+      run: |
+        if [ "${{ github.event_name }}" = pull_request ]; then
+          sh tools/lint/tidy.sh build clang-tidy-18 "origin/${{ github.base_ref }}"
+        else
+          sh tools/lint/tidy.sh build clang-tidy-18
+        fi
+
+    - name: clazy
+      if: matrix.ui == 'desktop'
+      run: cmake --build build --target clazy

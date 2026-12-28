@@ -1,0 +1,11 @@
+{
+  "path": ["src", "tests"],
+  "formatsExts": { "javascript": ["qml", "js"], "cpp": ["cpp", "h"] },
+  "ignore": ["**/fixtures/**"],
+  "minTokens": 70,
+  "minLines": 8,
+  "threshold": 1,
+  "reporters": ["console"],
+  "absolute": false,
+  "gitignore": true
+}

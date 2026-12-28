@@ -3,6 +3,7 @@
 find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick)
 
 qt_add_executable(LogViewer MACOSX_BUNDLE main.cpp WebShell.cpp WebShell.h)
+lv_target_warnings(LogViewer)
 
 # Passwords in the system keychain (QtKeychain, built from source); the browser
 # and phone builds keep them in the settings (SettingsSecretStore).

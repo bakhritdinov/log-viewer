@@ -1,6 +1,27 @@
 {
+  "extraKnownMarketplaces": {
+    "qt-skills-and-tools": {
+      "source": { "source": "github", "repo": "TheQtCompanyRnD/agent-skills" }
+    },
+    "grafana-skills": {
+      "source": { "source": "github", "repo": "grafana/skills" }
+    }
+  },
   "enabledPlugins": {
+    "qt-development-skills@qt-skills-and-tools": true,
+    "context7@claude-plugins-official": true,
+    "clangd-lsp@claude-plugins-official": true,
     "grafana-lgtm@grafana-skills": true,
     "grafana-core@grafana-skills": true
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh" }
+        ]
+      }
+    ]
   }
 }

@@ -1,0 +1,49 @@
+# Static analysis of the project's C++ (cmake --build <dir> --target tidy).
+# Bugs, performance and modern C++ first; style checks that fight Qt idioms
+# (raw `new` with a QObject parent, implicit int conversions in Qt APIs, magic
+# numbers in UI sizes) are off.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-branch-clone,
+  clang-analyzer-*,
+  -clang-analyzer-optin.cplusplus.UninitializedObject,
+  performance-*,
+  -performance-enum-size,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  -modernize-avoid-c-arrays,
+  -modernize-use-nodiscard,
+  -modernize-use-designated-initializers,
+  -modernize-use-ranges,
+  -modernize-use-integer-sign-comparison,
+  misc-include-cleaner,
+  misc-unused-using-decls,
+  misc-unused-parameters,
+  misc-redundant-expression,
+  misc-definitions-in-headers,
+  misc-misplaced-const,
+  readability-container-size-empty,
+  readability-redundant-*,
+  -readability-redundant-access-specifiers,
+  readability-inconsistent-declaration-parameter-name,
+  readability-make-member-function-const,
+  readability-simplify-boolean-expr,
+  readability-delete-null-pointer,
+  readability-duplicate-include,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-virtual-class-destructor,
+  cppcoreguidelines-prefer-member-initializer,
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*/src/.*\.h$'
+ExcludeHeaderFilterRegex: '.*/build[^/]*/.*'
+CheckOptions:
+  # Qt headers come in through umbrella names (QString, QtQml); don't demand
+  # the private header that really declares a symbol.
+  misc-include-cleaner.IgnoreHeaders: 'Q.*;qt.*;q.*\.h;.*_p\.h;.*/QtCore/.*;.*/QtGui/.*;.*/QtQml/.*;.*/QtQuick/.*;.*/QtNetwork/.*;.*/QtTest/.*'
+  misc-include-cleaner.MissingIncludes: false
+  misc-unused-parameters.StrictMode: false
+  performance-unnecessary-value-param.AllowedTypes: 'QString;QByteArray;QVariant;QStringList;QVariantMap;QVariantList;QJsonObject;QJsonArray;QDateTime;QUrl;QList.*;QHash.*;QMap.*;QSet.*'
+  modernize-use-std-print.PrintfLikeFunctions: ''

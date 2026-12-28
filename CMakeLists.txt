@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+include(cmake/CodeQuality.cmake)
+
 add_definitions(-DAPP_VERSION="${PROJECT_VERSION}")
 add_definitions(-DGITHUB_REPO="bakhritdinov/log-viewer")
 
