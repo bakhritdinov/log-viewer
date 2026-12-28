@@ -15,3 +15,4 @@ log data. Timestamps are based on 2026-10-15T12:00:00Z.
 | logs_no_time | a frame without a time column |
 | discovery_phase1* | label discovery sample (found / unknown labels / no app label) |
 | discovery_phase2 | `stats by (ns, app)` result rows as JSON lines |
+| discovery_phase2_labels | the same rows in the `labels` column with empty `Line` (newer VictoriaLogs plugin) |

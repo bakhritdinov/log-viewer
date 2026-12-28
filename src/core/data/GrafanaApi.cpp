@@ -208,11 +208,17 @@ int mergeStreamPairs(const QByteArray& body, const QString& nsLabel, const QStri
         const QJsonArray fields = frame.value("schema").toObject().value("fields").toArray();
         const QJsonArray values = frame.value("data").toObject().value("values").toArray();
         const int lineCol = columnIndex(fields, { QLatin1StringView("Line"), QLatin1StringView("message") });
-        if (lineCol < 0 || lineCol >= values.size()) continue;
-        // VictoriaLogs returns stats as log-shaped frames: each line is a JSON
-        // object with the grouped fields.
-        for (const QJsonValue& lRef : values.at(lineCol).toArray()) {
-            const QJsonObject row = QJsonDocument::fromJson(lRef.toString().toUtf8()).object();
+        const int labelsCol = columnIndex(fields, { QLatin1StringView("labels") });
+        const QJsonArray lines = lineCol >= 0 && lineCol < values.size() ? values.at(lineCol).toArray() : QJsonArray{};
+        const QJsonArray labels = labelsCol >= 0 && labelsCol < values.size() ? values.at(labelsCol).toArray() : QJsonArray{};
+        // VictoriaLogs returns stats as log-shaped frames: older plugins put the
+        // grouped fields as a JSON object in the line, newer ones in the labels
+        // column and leave the line empty.
+        const qsizetype rows = std::max(lines.size(), labels.size());
+        for (qsizetype i = 0; i < rows; ++i) {
+            QJsonObject row = labels.at(i).toObject();
+            if (!row.contains(nsLabel))
+                row = QJsonDocument::fromJson(lines.at(i).toString().toUtf8()).object();
             addPair(streams, row.value(nsLabel).toString(), row.value(appLabel).toString(), &added);
         }
     }

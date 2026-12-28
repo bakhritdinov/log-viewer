@@ -156,6 +156,17 @@ private slots:
         QCOMPARE(streams.value("prod-data"), QStringList{ "etl" });
     }
 
+    // Newer VictoriaLogs plugins put the grouped fields in the labels column
+    // and leave Line empty.
+    void discoveryPhase2MergeFromLabels()
+    {
+        StreamMap streams = { { "prod-core", { "billing-api" } } };
+        const int added = mergeStreamPairs(fixture("grafana/discovery_phase2_labels.json"), "_namespace", "_appName", streams);
+        QCOMPARE(added, 2);
+        QCOMPARE(streams.value("prod-core"), (QStringList{ "billing-api", "billing-worker" }));
+        QCOMPARE(streams.value("prod-data"), QStringList{ "etl" });
+    }
+
     void labelCandidatesOrder()
     {
         QCOMPARE(namespaceLabelCandidates().first(), "_namespace");
