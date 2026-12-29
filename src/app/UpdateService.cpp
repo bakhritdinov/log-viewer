@@ -89,7 +89,8 @@ void UpdateService::runCheck(bool force)
 
     setState(Checking);
 
-    QUrl url(QStringLiteral("https://api.github.com/repos/%1/releases/latest").arg(QStringLiteral(GITHUB_REPO)));
+    QUrl url = m_api;
+    url.setPath(QStringLiteral("/repos/%1/releases/latest").arg(QStringLiteral(GITHUB_REPO)));
     QNetworkRequest req(url);
     req.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("LogViewer/") + APP_VERSION);
     req.setRawHeader("Accept", "application/vnd.github+json");
@@ -112,13 +113,17 @@ void UpdateService::onCheckFinished()
     QNetworkReply* reply = m_currentReply;
     m_currentReply = nullptr;
 
-    if (reply->error() != QNetworkReply::NoError) {
+    const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (reply->error() != QNetworkReply::NoError || (httpStatus != 200 && httpStatus != 304)) {
+        // The API refuses past 60 requests an hour per address (403 / 429) —
+        // an office behind one address runs out of them — or is down: the
+        // release page tells the latest version too.
+        const QString error = reply->errorString();
         reply->deleteLater();
-        setState(Failed, reply->errorString());
+        checkLatestPage(error);
         return;
     }
 
-    const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     // Successful round-trip (200 or 304) — throttle the next auto check.
     m_settings.setValue("update/lastCheckMs", QDateTime::currentMSecsSinceEpoch());
 
@@ -144,9 +149,17 @@ void UpdateService::onCheckFinished()
         return;
     }
 
+    QString assetName, assetUrl;
+    pickAssetForPlatform(release.value("assets").toArray(), assetName, assetUrl);
+    applyRelease(tag, release.value("body").toString(), release.value("html_url").toString(), assetUrl, etag);
+}
+
+void UpdateService::applyRelease(const QString& tag, const QString& notes, const QString& pageUrl,
+                                 const QString& assetUrl, const QByteArray& etag)
+{
     m_latestVersion = tag;
-    m_releaseNotes = release.value("body").toString();
-    m_releaseUrl = release.value("html_url").toString();
+    m_releaseNotes = notes;
+    m_releaseUrl = pageUrl;
 
     if (compareVersions(currentVersion(), tag) >= 0) {
         // We've caught up — drop the stale cache so we don't restore a banner
@@ -158,10 +171,73 @@ void UpdateService::onCheckFinished()
         return;
     }
 
-    pickAssetForPlatform(release.value("assets").toArray(), m_assetName, m_assetUrl);
+    m_assetUrl = assetUrl;
+    m_assetName = assetUrl.isEmpty() ? QString() : QUrl(assetUrl).fileName();
     saveCachedRelease(etag);
     emit metadataChanged();
     setState(UpdateAvailable);
+}
+
+void UpdateService::setEndpoints(const QUrl& api, const QUrl& site)
+{
+    m_api = api;
+    m_site = site;
+}
+
+QString UpdateService::platformAssetName()
+{
+#if defined(Q_OS_MACOS)
+    return QStringLiteral("LogViewer-macOS-Universal.dmg");
+#elif defined(Q_OS_WIN)
+    return QStringLiteral("LogViewer-Windows-x64.exe");
+#elif defined(Q_OS_LINUX)
+    return qEnvironmentVariableIsEmpty("APPIMAGE") ? QString() : QStringLiteral("LogViewer-Linux.AppImage");
+#else
+    return {};
+#endif
+}
+
+// github.com/<repo>/releases/latest redirects to …/releases/tag/<tag>; it
+// isn't the API and its limit. The release notes aren't there.
+void UpdateService::checkLatestPage(const QString& apiError)
+{
+    m_apiError = apiError;
+    QUrl url = m_site;
+    url.setPath(QStringLiteral("/%1/releases/latest").arg(QStringLiteral(GITHUB_REPO)));
+    QNetworkRequest req(url);
+    req.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("LogViewer/") + APP_VERSION);
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    m_currentReply = m_nam.head(req);
+    connect(m_currentReply, &QNetworkReply::finished, this, &UpdateService::onLatestPageFinished);
+}
+
+void UpdateService::onLatestPageFinished()
+{
+    if (!m_currentReply) return;
+    QNetworkReply* reply = m_currentReply;
+    m_currentReply = nullptr;
+    reply->deleteLater();
+
+    // As sent: the parsed header drops a relative address.
+    const QUrl location = reply->url().resolved(QUrl::fromEncoded(reply->rawHeader("Location")));
+    const QString marker = QStringLiteral("/releases/tag/");
+    const QString path = location.path();
+    const qsizetype at = path.indexOf(marker);
+    QString tag = at >= 0 ? path.mid(at + marker.size()) : QString();
+    if (tag.isEmpty()) {
+        setState(Failed, m_apiError);   // the API's reason: the page only stood in for it
+        return;
+    }
+    m_settings.setValue("update/lastCheckMs", QDateTime::currentMSecsSinceEpoch());
+
+    QString assetUrl;
+    if (const QString asset = platformAssetName(); !asset.isEmpty()) {
+        QUrl download = m_site;
+        download.setPath(QStringLiteral("/%1/releases/download/%2/%3").arg(QStringLiteral(GITHUB_REPO), tag, asset));
+        assetUrl = download.toString();
+    }
+    if (tag.startsWith('v')) tag = tag.mid(1);
+    applyRelease(tag, QString(), location.toString(), assetUrl, {});
 }
 
 void UpdateService::loadCachedRelease()

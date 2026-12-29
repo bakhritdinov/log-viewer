@@ -62,6 +62,11 @@ public:
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void openReleasePage();
 
+    // Where releases are asked for: GitHub's API and site (tests: a local server).
+    void setEndpoints(const QUrl& api, const QUrl& site);
+    // The asset this platform installs, as the release workflow names it.
+    static QString platformAssetName();
+
 signals:
     void stateChanged();
     void metadataChanged();
@@ -70,6 +75,7 @@ signals:
 
 private slots:
     void onCheckFinished();
+    void onLatestPageFinished();
     void onDownloadFinished();
     void onDownloadProgress(qint64 received, qint64 total);
 
@@ -81,6 +87,9 @@ private:
     static int compareVersions(const QString& a, const QString& b);
 
     void runCheck(bool force);
+    void checkLatestPage(const QString& apiError);
+    void applyRelease(const QString& tag, const QString& notes, const QString& pageUrl, const QString& assetUrl,
+                      const QByteArray& etag);
     void loadCachedRelease();
     void saveCachedRelease(const QByteArray& etag);
     void clearCachedRelease();
@@ -90,6 +99,9 @@ private:
     // and a tiny amount on the GitHub side — no need to spam it.
     static constexpr qint64 kMinAutoCheckMs = 4LL * 60LL * 60LL * 1000LL;
 
+    QUrl m_api{ QStringLiteral("https://api.github.com") };
+    QUrl m_site{ QStringLiteral("https://github.com") };
+    QString m_apiError;   // why the API failed, while the release page is asked
     QSettings m_settings;
     QNetworkAccessManager m_nam;
     QNetworkReply* m_currentReply = nullptr;
