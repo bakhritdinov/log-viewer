@@ -50,4 +50,25 @@ TestCase {
         mouseClick(H.visibleText(window.contentItem, "Открыть настройки"))
         tryCompare(window, "section", 2)
     }
+
+    // The bar's title sits as on the other tabs (reported: "LogViewer" low, at
+    // the bottom of the bar): centred, on the same left edge, in the same size,
+    // with the line under the bar.
+    function test_4_titleAsOnOtherTabs() {
+        const box = it => { const p = it.mapToItem(window.contentItem, 0, 0); return { x: p.x, cy: p.y + it.height / 2, size: it.font.pixelSize } }
+        window.section = 1
+        waitForRendering(window.contentItem)
+        const chart = box(H.visibleText(window.contentItem, "График"))
+        window.section = 0
+        waitForRendering(window.contentItem)
+        const title = H.find(window.contentItem, it => it.objectName === "appTitle" && H.isShown(it))
+        verify(title)
+        const bar = title.parent.parent.parent.parent      // Row → Item → AbstractButton → AppBar
+        const barTop = bar.mapToItem(window.contentItem, 0, 0).y
+        const logs = box(title)
+        verify(Math.abs(logs.cy - (barTop + bar.height / 2)) <= 1, `title centre ${logs.cy}, bar centre ${barTop + bar.height / 2}`)
+        compare(Math.round(logs.x + title.leftPadding), Math.round(chart.x))
+        compare(logs.size, chart.size)
+        verify(H.find(bar, it => it.height === 1 && it.width === bar.width && H.isShown(it)), "a line under the bar")
+    }
 }

@@ -11,12 +11,21 @@ Rectangle {
     signal sourceRequested()
 
     // The badge, the app's name and refresh share one line; the namespace sits
-    // over the name. The line's centre, from the top:
-    readonly property int lineCenter: 33
+    // over the name. The line's centre, from the top; with nothing connected
+    // only the title is left, centred as on the other tabs.
+    readonly property int lineCenter: Session.needsSetup ? height / 2 : 33
     readonly property int gutter: 12          // the screen's side margin
 
     implicitHeight: Theme.phoneBarHeight
     color: Theme.surface
+
+    // The line under the bar; connected, the search block under it draws its own.
+    Rectangle {
+        visible: Session.needsSetup
+        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+        height: 1
+        color: Theme.border
+    }
 
     AbstractButton {
         id: envButton
@@ -62,7 +71,9 @@ Rectangle {
     AbstractButton {
         id: sourceButton
         anchors.left: envButton.visible ? envButton.right : parent.left
-        anchors.leftMargin: envButton.visible ? 4 : root.gutter - 6
+        // Text starts 6 px in (the pressed background's padding): on the gutter,
+        // or with nothing connected on the 16 px edge of the other tabs' titles.
+        anchors.leftMargin: envButton.visible ? 4 : Session.needsSetup ? 16 - 6 : root.gutter - 6
         anchors.right: refresh.visible ? refresh.left : parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -96,7 +107,7 @@ Rectangle {
                     text: Session.needsSetup ? "LogViewer" : (Session.app !== "" ? Session.app : qsTr("Choose a source"))
                     elide: Text.ElideRight
                     font.family: Theme.sans
-                    font.pixelSize: Theme.fontXl
+                    font.pixelSize: Session.needsSetup ? Theme.fontXl + 2 : Theme.fontXl   // as the Chart title
                     font.weight: Font.DemiBold
                     color: Theme.textStrong
                 }
