@@ -11,6 +11,10 @@ env:
   QT_VERSION: '6.8.2'
   # The same clang-format as on the developers' machines: versions format differently.
   CLANG_FORMAT_VERSION: '21.1.8'
+  # As `pipx install clang-tidy` gives locally: clang-tidy 18 from Ubuntu reads
+  # .clang-tidy differently (no ExcludeHeaderFilterRegex, include-cleaner
+  # without the file's own header).
+  CLANG_TIDY_VERSION: '21.1.6'
 
 jobs:
   format:
@@ -50,7 +54,7 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y ninja-build libsecret-1-dev libgl1-mesa-dev libegl1-mesa-dev \
-          libxkbcommon-dev libfontconfig1-dev clang-18 clang-tidy-18 clang-tools-18 clazy
+          libxkbcommon-dev libfontconfig1-dev clang-18 clang-tools-18 clazy
 
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
@@ -79,13 +83,17 @@ jobs:
     # target, so the analysers run once, in the desktop job.
     # A pull request: the files it changes (all of them when a header changed);
     # a push: everything.
+    - name: Install clang-tidy
+      if: matrix.ui == 'desktop'
+      run: pipx install clang-tidy==${{ env.CLANG_TIDY_VERSION }}
+
     - name: clang-tidy
       if: matrix.ui == 'desktop'
       run: |
         if [ "${{ github.event_name }}" = pull_request ]; then
-          sh tools/lint/tidy.sh build clang-tidy-18 "origin/${{ github.base_ref }}"
+          sh tools/lint/tidy.sh build clang-tidy "origin/${{ github.base_ref }}"
         else
-          sh tools/lint/tidy.sh build clang-tidy-18
+          sh tools/lint/tidy.sh build clang-tidy
         fi
 
     - name: clazy

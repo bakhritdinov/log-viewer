@@ -23,6 +23,7 @@ LogViewer 3: Qt 6.8 / C++20 client for Grafana's Loki / VictoriaLogs datasources
 
 # Gotchas
 - QML scenario tests (`tests/qml_desktop`, `tests/qml_mobile`) fail on any QML warning.
+- CI lints with Qt 6.8.2's qmllint and clang-tidy 21 (pipx): newer qmllint misses findings 6.8's reports, so check QML in a build configured with Qt 6.8.2 (`-DCMAKE_PREFIX_PATH=<qt-6.8.2>`) before pushing.
 - `tst_perf.qml` is registered in optimised builds only; `LOGVIEWER_TEST_THREADED=1` parses off the UI thread like the app.
 - The real keychain is tested only with `LOGVIEWER_TEST_KEYCHAIN=1`; Linux builds need `libsecret-1-dev`.
 - Intended differences from the 2.x golden output are listed in `tests/fixtures/characterization/README.md`.

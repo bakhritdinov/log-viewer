@@ -52,7 +52,8 @@ Rectangle {
             variant: "link"
             touch: true
             onClicked: {
-                if (root.action) root.action()
+                const act = root.action   // a function held in a var property
+                if (act) act()
                 root.shown = false
             }
         }
