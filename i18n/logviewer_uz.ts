@@ -4062,6 +4062,25 @@ hamkasbingiz aynan shuni koʻradi</translation>
     </message>
 </context>
 <context>
+    <name>TextEditMenu</name>
+    <message>
+        <source>Select all</source>
+        <translation>Hammasini belgilash</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Kesish</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Nusxalash</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Qoʻyish</translation>
+    </message>
+</context>
+<context>
     <name>TimePresetGrid</name>
     <message>
         <source>Last 5 minutes</source>

@@ -67,6 +67,76 @@ void onProbeResult(int id, bool reachable)
 
 bool pageHas(const char* name) { return emscripten::val::global(name).typeOf().as<std::string>() == "function"; }
 
+// From the page: what the phone's browser gives the focused field and Qt in
+// the browser misses (index.html): pasted text and ⌫.
+void onInsertText(std::string text)
+{
+    if (!g_session) return;
+    const QString t = QString::fromStdString(text);
+    QMetaObject::invokeMethod(g_session, [t] { g_session->device()->insertText(t); }, Qt::QueuedConnection);
+}
+
+void onDeleteBackward(bool word)
+{
+    if (!g_session) return;
+    QMetaObject::invokeMethod(g_session, [word] { g_session->device()->deleteBackward(word); }, Qt::QueuedConnection);
+}
+
+void onSelect(int anchor, int cursor)
+{
+    if (!g_session) return;
+    QMetaObject::invokeMethod(
+        g_session, [anchor, cursor] { g_session->device()->select(anchor, cursor); }, Qt::QueuedConnection);
+}
+
+// The field being edited, for the page (logviewerField): the browser's own
+// input lies over it, so touches on it are the browser's (its native edit
+// menu: Paste, Select) and its text and selection follow the field's. Null:
+// no field.
+QString g_lastField;
+void reportField()
+{
+    QObject* focus = QGuiApplication::focusObject();
+    auto* item = qobject_cast<QQuickItem*>(focus);
+    emscripten::val field = emscripten::val::null();
+    QString key;
+    if (item && item->isVisible() && item->window()) {
+        QInputMethodQueryEvent query(Qt::ImEnabled | Qt::ImSurroundingText | Qt::ImCursorPosition | Qt::ImAnchorPosition
+                                     | Qt::ImHints);
+        QCoreApplication::sendEvent(item, &query);
+        if (query.value(Qt::ImEnabled).toBool()) {
+            const QRectF r = item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+            const QString text = query.value(Qt::ImSurroundingText).toString();
+            const int cursor = query.value(Qt::ImCursorPosition).toInt();
+            const int anchor = query.value(Qt::ImAnchorPosition).toInt();
+            const bool hidden = Qt::InputMethodHints(query.value(Qt::ImHints).toInt()).testFlag(Qt::ImhHiddenText);
+            key = QStringLiteral("%1,%2,%3,%4|%5|%6|%7|%8")
+                      .arg(r.x())
+                      .arg(r.y())
+                      .arg(r.width())
+                      .arg(r.height())
+                      .arg(text)
+                      .arg(cursor)
+                      .arg(anchor)
+                      .arg(hidden);
+            if (key != g_lastField) {
+                field = emscripten::val::object();
+                field.set("x", r.x());
+                field.set("y", r.y());
+                field.set("w", r.width());
+                field.set("h", r.height());
+                field.set("text", text.toStdString());
+                field.set("cursor", cursor);
+                field.set("anchor", anchor);
+                field.set("hidden", hidden);
+            }
+        }
+    }
+    if (key == g_lastField) return;
+    g_lastField = key;
+    callPage("logviewerField", field);
+}
+
 // From the page: another share link was opened (the address after # changed).
 void onOpenLink(std::string url)
 {
@@ -131,6 +201,14 @@ void attach(QQuickWindow* window, Session& session)
             [] { callPage("logviewerOpenFile"); });
     }
 
+    // The browser's edit menu on the field being edited: the field, each frame
+    // it changes (it scrolls, the text and selection change).
+    if (window && pageHas("logviewerField")) {
+        device->setSystemEditMenu(true);
+        QObject::connect(window, &QQuickWindow::afterAnimating, window, reportField);
+        QObject::connect(qApp, &QGuiApplication::focusObjectChanged, window, reportField);
+    }
+
     // The screen stays on while live tail runs (the page holds a wake lock).
     QObject::connect(session.live(), &LiveSession::runningChanged, &session,
                      [&session] { callPage("logviewerKeepAwake", emscripten::val(session.live()->isRunning())); });
@@ -171,6 +249,9 @@ EMSCRIPTEN_BINDINGS(logviewer_webshell)
     emscripten::function("logviewerOpenLink", &onOpenLink);
     emscripten::function("logviewerFileOpened", &onFileOpened);
     emscripten::function("logviewerProbeResult", &onProbeResult);
+    emscripten::function("logviewerInsertText", &onInsertText);
+    emscripten::function("logviewerDeleteBackward", &onDeleteBackward);
+    emscripten::function("logviewerSelect", &onSelect);
 }
 
 #else

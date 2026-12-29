@@ -96,6 +96,7 @@ Popup {
                         Icon { name: "search"; size: 18; color: Theme.accentText }
                         TextInput {
                             id: input
+                            TextEditMenu { target: input }
                             activeFocusOnTab: true
                             Layout.fillWidth: true
                             clip: true

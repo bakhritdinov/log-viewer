@@ -133,4 +133,75 @@ TestCase {
         tap(byName("Настройки"))
         tryVerify(() => stackDepth() === 1)
     }
+
+    // Feedback: on the phone (the browser) a field could not be selected,
+    // ⌫ did not delete and pasting pasted nothing. A long press opens an edit
+    // menu; the page hands ⌫ and the browser's paste to Session.device.
+    function test_09_editingByTouch() {
+        tap(H.find(window.contentItem, it => it.Accessible && it.Accessible.name === "DEV" && it.hasOwnProperty("subtitle") && H.isShown(it)))
+        tryVerify(() => stackDepth() === 2)
+        window.requestActivate()
+        tryVerify(() => window.active)
+        const url = byName("URL Grafana")
+        tryCompare(url, "text", "https://dev-grafana")
+        tap(url)                                                  // once the screen has slid in
+        verify(url.activeFocus)
+        const menu = H.find(url, it => it.hasOwnProperty("openAt")).menu
+        const item = name => H.find(menu.contentItem, it => it.objectName === name)
+        const longPress = () => {
+            mousePress(url, 40, url.height / 2)
+            wait(Qt.styleHints.mousePressAndHoldInterval + 300)
+            mouseRelease(url, 40, url.height / 2)
+            tryVerify(() => menu.opened)
+            tryVerify(() => !menu.enter || !menu.enter.running)
+            waitForRendering(window.contentItem)                  // the items laid out
+        }
+
+        longPress()
+        verify(item("selectAllItem").visible && item("pasteItem").visible)
+        verify(!item("copyItem").visible && !item("cutItem").visible)
+        mouseClick(item("selectAllItem"))
+        compare(url.selectedText, "https://dev-grafana")
+        tryVerify(() => menu.opened)                              // again, with Cut and Copy
+        waitForRendering(window.contentItem)
+        verify(item("copyItem").visible && item("cutItem").visible)
+        verify(url.activeFocus)                                   // the keyboard stays
+        menu.close()
+        tryVerify(() => !menu.visible)
+
+        Session.device.deleteBackward()                           // ⌫ over the selection
+        compare(url.text, "")
+        Session.device.insertText("https://grafana.example/x")
+        Session.device.deleteBackward()
+        compare(url.text, "https://grafana.example/")
+        Session.device.deleteBackward(true)                       // ⌫ held: a word
+        verify(url.text.length < "https://grafana.example/".length)
+
+        // The browser shows the system's own edit menu over the field: its
+        // paste comes as text, the cursor it places comes back, and the field
+        // has no menu of its own.
+        url.selectAll()
+        Session.device.insertText("https://prod-grafana\n")
+        compare(url.text, "https://prod-grafana")                 // over the selection, on one line
+        Session.device.select(8, 12)
+        compare(url.selectedText, "prod")
+        compare(url.cursorPosition, 12)
+        Session.device.select(12, 8)                              // selected backwards
+        compare(url.selectedText, "prod")
+        compare(url.cursorPosition, 8)
+        Session.device.select(3, 3)
+        compare(url.selectedText, "")
+        compare(url.cursorPosition, 3)
+        harness.setSystemEditMenu(true)
+        mousePress(url, 40, url.height / 2)
+        wait(Qt.styleHints.mousePressAndHoldInterval + 300)
+        mouseRelease(url, 40, url.height / 2)
+        wait(200)
+        verify(!menu.visible)
+        harness.setSystemEditMenu(false)
+        tap(byName("Настройки"))
+        tryVerify(() => shownText("Сохранить изменения в DEV?")) // the form saw the edit
+        tap(shownText("Не сохранять"))
+        tryVerify(() => stackDepth() === 1)
+    }
 }

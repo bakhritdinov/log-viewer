@@ -10,7 +10,9 @@
   <meta name="color-scheme" content="dark light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Installed: an opaque status bar drawn by iOS, as in Safari (translucent,
+       the page showed through it under the time and battery). -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="LogViewer">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" sizes="192x192">
@@ -31,14 +33,11 @@
        laid out (hidden, not display:none) under the splash, so Qt measures its real
        size at start — a display:none container measured short on iPhone and left a
        band under the tab bar. */
+    /* The bottom area is mostly room for the home indicator, a thin line near the
+       edge: the app keeps clear of the line itself, not of the whole area (the
+       whole of it left a wide empty band under the tab bar on iPhone). */
     #screen { position: fixed; top: env(safe-area-inset-top); right: env(safe-area-inset-right);
-              bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left); visibility: hidden; }
-    /* Installed (home screen), there are no browser bars and the large viewport
-       is the whole screen; iOS reported the layout viewport short by the status
-       bar, so the bottom is not pinned to it there. */
-    @media (display-mode: standalone) {
-      #screen { bottom: auto; height: calc(100lvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-    }
+              bottom: max(0px, env(safe-area-inset-bottom) - 14px); left: env(safe-area-inset-left); visibility: hidden; }
     #splash { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
               gap: 14px; background: var(--bg); }
     #splash img { width: 96px; height: 96px; border-radius: 22px; }
@@ -53,6 +52,13 @@
               display: none; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 12px;
               background: #30363d; color: #f0f6fc; box-shadow: 0 8px 24px rgba(1, 4, 9, .45); }
     .notice.top { top: calc(8px + env(safe-area-inset-top)); bottom: auto; background: #3d2e00; color: #f2cc60; }
+    /* Qt's input over the field being edited (logviewerField): touches there
+       are the browser's, the field shows through. */
+    input.over-field { left: var(--x) !important; top: var(--y) !important; width: var(--w) !important;
+                       height: var(--h) !important; z-index: 2 !important; opacity: 1 !important; box-sizing: border-box;
+                       margin: 0; padding: 0 12px; border: 0; outline: 0; background: transparent; color: transparent;
+                       caret-color: transparent; font: 16px ui-monospace, Menlo, monospace; }
+    input.over-field::selection { background: transparent; color: transparent; }
     .notice span { flex: 1; }
     .notice small { display: block; color: #8b949e; }
     .notice button { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #238636; color: #fff;
@@ -209,6 +215,10 @@
       for (const input of qtInputs()) {
         if (editing) input.removeAttribute("inputmode");
         else input.setAttribute("inputmode", "none");
+        // Queries, addresses and keys: no autocorrection or capital first letter.
+        input.setAttribute("autocapitalize", "off");
+        input.setAttribute("autocorrect", "off");
+        input.spellcheck = false;
       }
     };
     document.addEventListener("focusin", e => {
@@ -222,8 +232,84 @@
       const active = document.activeElement;
       if (!on && qtInputs().includes(active)) active.blur();                     // closes the keyboard
       else if (on && !was && qtInputs().includes(active)) { active.blur(); active.focus(); }   // now with a keyboard
+      if (on) setTimeout(keepFilled, 0);
+      placeInput();
     };
     new MutationObserver(guardInputs).observe(document.body, { childList: true, subtree: true });
+    // Editing on phones, what Qt in the browser misses (WebShell does the edit
+    // in the focused field): Qt pastes its own clipboard, not the text the
+    // browser pasted; and iOS sends no ⌫ for an empty input, so while editing
+    // the input is never empty.
+    const editTarget = () => {
+      const el = document.activeElement;
+      if (!el) return null;
+      return qtInputs().includes(el) || ($("screen").contains(el) && el.isContentEditable) ? el : null;
+    };
+    const keepFilled = () => {
+      const el = editing && editTarget();
+      if (!el) return;
+      if (el.tagName === "INPUT") {
+        if (el.value === "") { el.value = " "; el.setSelectionRange(1, 1); }
+      } else if (el.childElementCount === 0 && el.textContent === "") {
+        el.textContent = " ";
+        getSelection().collapse(el, 1);
+      }
+    };
+    for (const type of ["focusin", "input"]) document.addEventListener(type, () => setTimeout(keepFilled, 0));
+    document.addEventListener("paste", e => {
+      const text = e.clipboardData?.getData("text/plain");
+      if (!editing || !text || !editTarget()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      app?.logviewerInsertText?.(text);
+    }, true);
+    const deletes = { deleteByCut: false, deleteContentBackward: false, deleteWordBackward: true, deleteSoftLineBackward: true, deleteHardLineBackward: true };
+    let deleted = false;   // a ⌫ done here: its input event, if the browser sends one anyway, is not Qt's
+    document.addEventListener("beforeinput", e => {
+      if (!editing || !(e.inputType in deletes) || !editTarget()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      deleted = true;
+      app?.logviewerDeleteBackward?.(deletes[e.inputType]);
+    }, true);
+    document.addEventListener("input", e => {
+      if (deleted && e.inputType in deletes) e.stopImmediatePropagation();
+      deleted = false;
+    }, true);
+    // The browser's own edit menu (iOS: Paste, Select…; Android, computers: the
+    // same on a long press or a right click): while a field is edited, Qt's
+    // input lies, invisible, over it (WebShell reports the field), so touches
+    // on the field reach a real input. Its text and selection follow the
+    // field's; where the browser puts the cursor or selection goes back to Qt.
+    // Qt keeps the input behind the app at its cursor otherwise.
+    let field = null, fieldSel = "";
+    const overInput = () => qtInputs().find(i => i.parentElement === document.body);
+    const placeInput = () => {
+      const el = overInput();
+      if (!el) return;
+      if (!field || !editing) { el.classList.remove("over-field"); return; }
+      const box = $("screen").getBoundingClientRect();
+      for (const [k, v] of [["--x", box.left + field.x], ["--y", box.top + field.y], ["--w", field.w], ["--h", field.h]])
+        el.style.setProperty(k, v + "px");
+      el.classList.add("over-field");
+      const text = field.hidden ? "•".repeat(field.text.length) : field.text;
+      const empty = text === "";
+      if (el.value !== (empty ? " " : text)) el.value = empty ? " " : text;
+      const a = empty ? 1 : field.anchor, c = empty ? 1 : field.cursor;
+      fieldSel = a + "," + c;
+      if (document.activeElement === el)
+        el.setSelectionRange(Math.min(a, c), Math.max(a, c), c < a ? "backward" : "forward");
+    };
+    window.logviewerField = f => { field = f; placeInput(); };
+    document.addEventListener("selectionchange", () => {
+      const el = overInput();
+      if (!field || !editing || document.activeElement !== el || el.value === " ") return;
+      const backward = el.selectionDirection === "backward";
+      const a = backward ? el.selectionEnd : el.selectionStart, c = backward ? el.selectionStart : el.selectionEnd;
+      if (a + "," + c === fieldSel) return;
+      fieldSel = a + "," + c;
+      app?.logviewerSelect?.(a, c);
+    });
     // The bar colour follows the app's theme (WebShell).
     window.logviewerThemeColor = color => {
       document.querySelector('meta[name="theme-color"]').setAttribute("content", color);

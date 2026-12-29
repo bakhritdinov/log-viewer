@@ -4098,6 +4098,25 @@ a colleague sees exactly the same</source>
     </message>
 </context>
 <context>
+    <name>TextEditMenu</name>
+    <message>
+        <source>Select all</source>
+        <translation>Выделить всё</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Вырезать</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Вставить</translation>
+    </message>
+</context>
+<context>
     <name>TimePresetGrid</name>
     <message>
         <source>Last 5 minutes</source>

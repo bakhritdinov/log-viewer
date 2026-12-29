@@ -11,6 +11,9 @@ import LogViewer.Ui
 ApplicationWindow {
     id: window
 
+    // Fields leave editing to the system's own menu where it has one (the browser).
+    Binding { target: TextEditing; property: "systemMenu"; value: Session.device.systemEditMenu }
+
     // 0 logs, 1 chart, 2 settings.
     property int section: 0
 

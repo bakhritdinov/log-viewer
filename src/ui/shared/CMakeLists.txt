@@ -13,7 +13,7 @@ else()
     message(FATAL_ERROR "Qt Quick Shapes is required (Qt6QuickShapes or Qt6QuickShapesPrivate)")
 endif()
 
-set_source_files_properties(Theme.qml Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(Theme.qml Icons.qml TextEditing.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_library(logviewer_ui STATIC)
 qt_add_qml_module(logviewer_ui
@@ -48,6 +48,8 @@ qt_add_qml_module(logviewer_ui
         EmptyState.qml
         Clipboard.qml
         AppMenu.qml
+        TextEditMenu.qml
+        TextEditing.qml
         AppMenuItem.qml
         AppMenuSeparator.qml
         AppRadioButton.qml

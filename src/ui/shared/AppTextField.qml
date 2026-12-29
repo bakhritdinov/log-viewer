@@ -20,6 +20,12 @@ TextField {
     selectedTextColor: Theme.textOnAccent
     selectByMouse: true
 
+    // Touch: selecting, cutting, copying and pasting by a long press.
+    TextEditMenu {
+        target: control
+        enabled: control.touch
+    }
+
     background: Rectangle {
         radius: control.touch ? Theme.radiusLg : Theme.radiusMd
         color: Theme.inputBg

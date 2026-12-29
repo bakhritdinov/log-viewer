@@ -78,6 +78,8 @@ public:
             [this] { ++fileRequests; });
     }
     Q_INVOKABLE void deliverFile(const QString& content) { session->device()->deliverFile(content); }
+    // The system's own edit menu on the edited field, as in the browser.
+    Q_INVOKABLE void setSystemEditMenu(bool on) { session->device()->setSystemEditMenu(on); }
     Q_INVOKABLE QString lastExpr() const
     {
         if (http.requests.isEmpty()) return {};
